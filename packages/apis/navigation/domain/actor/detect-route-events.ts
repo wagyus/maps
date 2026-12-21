@@ -53,6 +53,7 @@ export const detectRouteMapDataKeys = [
   'nodes',
   'roads',
   'roadLooks',
+  'cities',
   'prefabs',
   'companies',
   'companyDefs',

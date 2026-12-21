@@ -21,6 +21,7 @@ import { type BBox } from 'rbush';
 import type { SearchResult } from '../types';
 import { detectRouteMapDataKeys } from './actor/detect-route-events';
 import { generateRoutesMapDataKeys } from './actor/generate-routes';
+import type { SignPlace } from './actor/headed-cities';
 import { searchMapDateKeys } from './actor/search';
 import type { GameContext } from './game-context';
 
@@ -53,9 +54,11 @@ export interface GraphAndMapData<T = unknown> {
     x: number;
     y: number;
     sign: Sign;
-    type: 'exit' | 'name' | 'roadNumber';
+    type: 'exit' | 'name' | 'roadNumber' | 'place';
     /** The streets and places that an exit leads to, if known. */
     exitNames?: string[];
+    /** The places that a sign of type `place` names. */
+    places?: SignPlace[];
   }>;
   roadAndPrefabRTree: RBush<
     BBox & {
@@ -74,6 +77,7 @@ export interface GraphAndMapData<T = unknown> {
 }
 
 export const graphMapDataKeys = [
+  'mileageTargets',
   ...detectRouteMapDataKeys,
   ...generateRoutesMapDataKeys,
   ...searchMapDateKeys,

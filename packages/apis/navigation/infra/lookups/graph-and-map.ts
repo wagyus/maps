@@ -36,12 +36,14 @@ import * as turf from '@turf/helpers';
 import lineOffset from '@turf/line-offset';
 import type { BBox } from 'rbush';
 import RBush from 'rbush';
+import type { SignPlace } from '../../domain/actor/headed-cities';
 import type {
   GraphAndMapData,
   GraphMappedData,
 } from '../../domain/lookup-data';
 import { graphMapDataKeys } from '../../domain/lookup-data';
 import { calculateExitNames } from './exit-names';
+import { createPlaceFinder, toSignRoads, toTowns } from './sign-places';
 
 export function readGraphAndMapData(
   source: FileSource,
@@ -273,8 +275,9 @@ export function readGraphAndMapData(
     x: number;
     y: number;
     sign: Sign;
-    type: 'exit' | 'name' | 'roadNumber';
+    type: 'exit' | 'name' | 'roadNumber' | 'place';
     exitNames?: string[];
+    places?: SignPlace[];
   }>();
   const potentialExitTokens = new Set(
     tsMapData.signDescriptions
@@ -472,6 +475,24 @@ export function readGraphAndMapData(
     })),
   );
 
+  const findPlace = createPlaceFinder([
+    ...tsMapData.cities.values(),
+    ...toTowns(tsMapData.mileageTargets.values()),
+  ]);
+  const placeSigns = [...tsMapData.signs.values()].flatMap(sign => {
+    const textItems = toPlainTextItems(sign);
+    const roads = toSignRoads(textItems);
+    const places = textItems
+      .map(text => findPlace(text, sign))
+      .filter(place => place != null)
+      .map(place => ({ ...place, roads }));
+    return places.length
+      ? [{ x: sign.x, y: sign.y, sign, type: 'place' as const, places }]
+      : [];
+  });
+  signRTree.load(placeSigns);
+
+  console.log(placeSigns.length, 'signs with places');
   console.log(exitSignCount, 'exit signs,', exitNames.size, 'with names');
   console.log(nameSignCount, 'name signs');
   console.log(roadNumberSignCount, 'road number signs');

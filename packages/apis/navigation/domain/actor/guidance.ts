@@ -13,6 +13,7 @@ type GuidanceMappedData = MappedDataForKeys<
     'roads',
     'prefabs',
     'companies',
+    'cities',
     'ferries',
     'prefabDescriptions',
     'roadLooks',

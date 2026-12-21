@@ -46,6 +46,7 @@ import type {
 } from '../../types';
 import type { GraphAndMapData } from '../lookup-data';
 import { toRoadName } from '../road-names';
+import { addCities } from './headed-cities';
 import { smoothStepGeometries } from './smooth-geometry';
 
 type RouteStepMappedData = MappedDataForKeys<
@@ -54,6 +55,7 @@ type RouteStepMappedData = MappedDataForKeys<
     'roads',
     'prefabs',
     'companies',
+    'cities',
     'ferries',
     'roadLooks',
     'prefabDescriptions',
@@ -558,6 +560,11 @@ export class RouteStepBuilder {
     this.steps.length = 0;
     addExitStreets(steps);
     addNumberedRoads(steps);
+    addCities(steps, this.tsMapData.cities.values(), ([x, y], radius) =>
+      this.signRTree
+        .findAll(x, y, { radius, predicate: s => s.type === 'place' })
+        .flatMap(s => s.places ?? []),
+    );
     smoothStepGeometries(steps);
     return this.refineLaneGuidance(steps).map(
       ({ numberedRoad: _, ...step }) => {

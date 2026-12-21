@@ -326,6 +326,9 @@ export function toStepText(maneuver: StepManeuver): string {
   ) {
     strings.push('onto');
     strings.push(maneuver.banner!.text!);
+    if (maneuver.banner!.toward) {
+      strings.push('toward', maneuver.banner!.toward);
+    }
   }
 
   const string = strings.join(' ');

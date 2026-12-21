@@ -69,6 +69,7 @@ export const generateRoutesMapDataKeys = [
   'prefabDescriptions',
   'companies',
   'companyDefs',
+  'cities',
   'ferries',
 ] satisfies MapDataKeys;
 
