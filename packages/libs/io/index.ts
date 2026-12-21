@@ -1,4 +1,4 @@
-export { fromDir, fromZip, readZipDir } from './file-source';
+export { fromDir, fromZip, openZip } from './file-source';
 export type { FileSource } from './file-source';
 export { readGraphData, readGraphDataFromZip } from './graph-data';
 export { readMapData, readMapDataFromZip } from './mapped-data';

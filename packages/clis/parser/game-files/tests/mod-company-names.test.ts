@@ -7,6 +7,7 @@ import {
   parseCompanyNames,
   readModCompanyNames,
 } from '../mod-company-names';
+import { openMods } from '../mod-files';
 
 const company = (token: string, name: string) =>
   `company_permanent: company.permanent.${token}\r\n{\r\n\tname: "${name}"\r\n\tsort_name: "x"\r\n}\r\n`;
@@ -75,7 +76,7 @@ describe('readModCompanyNames', () => {
       'b.sui': company('b', 'B1'),
     });
     const second = makeMod('second', { 'a.sui': company('a', 'A2') });
-    expect(readModCompanyNames([first, second], vi.fn())).toEqual(
+    expect(readModCompanyNames(openMods([first, second], vi.fn()))).toEqual(
       new Map([
         ['a', 'A2'],
         ['b', 'B1'],
@@ -90,7 +91,9 @@ describe('readModCompanyNames', () => {
     const onUnreadable = vi.fn();
     const mod = makeMod('mod', { 'a.sui': company('a', 'A') });
     expect(
-      readModCompanyNames([path.join(dir, 'empty'), broken, mod], onUnreadable),
+      readModCompanyNames(
+        openMods([path.join(dir, 'empty'), broken, mod], onUnreadable),
+      ),
     ).toEqual(new Map([['a', 'A']]));
     expect(onUnreadable).toHaveBeenCalledOnce();
     expect(onUnreadable.mock.calls[0][0]).toBe(broken);

@@ -95,7 +95,14 @@ export function parseDds(
 
     png.data = data;
   } else if (header.ddsPixelFormat.fourCc === 'DXT5') {
-    png.data = decompressDXT5(header.width, header.height, data) as Buffer;
+    // 16 bytes per 4x4 block. ignore any mipmaps that follow the full image.
+    const numBytes =
+      Math.ceil(header.width / 4) * Math.ceil(header.height / 4) * 16;
+    png.data = decompressDXT5(
+      header.width,
+      header.height,
+      data.subarray(0, numBytes),
+    ) as Buffer;
   } else {
     logger.error('unsupported pixel format', header.ddsPixelFormat.fourCc);
     throw new Error();

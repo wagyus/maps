@@ -24,18 +24,21 @@ export function fromDir(dir: string): FileSource {
   };
 }
 
-/** Reads the files directly inside `dir` (e.g. `"def/company"`) of a zip. */
-export function readZipDir(
-  zipPath: string,
-  dir: string,
-): { name: string; text: string }[] {
-  return new AdmZip(zipPath)
-    .getEntries()
-    .filter(e => !e.isDirectory && path.posix.dirname(e.entryName) === dir)
-    .map(e => ({
-      name: path.posix.basename(e.entryName),
-      text: e.getData().toString('utf-8'),
-    }));
+/** Gives access to the files of a zip by path (e.g. `"def/company/a.sui"`). */
+export function openZip(zipPath: string): {
+  /** Returns the names of the files directly inside `dir`. */
+  list(dir: string): string[];
+  read(filePath: string): Buffer | undefined;
+} {
+  const zip = new AdmZip(zipPath);
+  return {
+    list: dir =>
+      zip
+        .getEntries()
+        .filter(e => !e.isDirectory && path.posix.dirname(e.entryName) === dir)
+        .map(e => path.posix.basename(e.entryName)),
+    read: filePath => zip.getEntry(filePath)?.getData(),
+  };
 }
 
 export function fromZip(zipPath: string): FileSource {

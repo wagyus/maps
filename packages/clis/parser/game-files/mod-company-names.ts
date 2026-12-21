@@ -1,14 +1,6 @@
-import { readZipDir } from '@truckermudgeon/io';
-import fs from 'node:fs';
-import path from 'node:path';
-import { ScsArchive } from './scs-archive';
+import type { ModFiles } from './mod-files';
 
 const companyDir = 'def/company';
-
-interface TextFile {
-  name: string;
-  text: string;
-}
 
 /**
  * Returns the paths of the mods used by the most recently loaded profile in a
@@ -25,6 +17,11 @@ export function parseActiveModPaths(gameLog: string): string[] {
     .slice(start)
     .map(l => /\[fs\] device (.+) mounted to mod pool\./.exec(l)?.[1])
     .filter(p => p != null);
+}
+
+/** Returns the path of the game's base.scs, from a `game.log.txt`. */
+export function parseBaseScsPath(gameLog: string): string | undefined {
+  return /\[fs\] device (.+[\\/]base\.scs) mounted to/.exec(gameLog)?.[1];
 }
 
 /** Returns company names by token, from the text of a company .sii/.sui file. */
@@ -48,66 +45,25 @@ export function parseCompanyNames(sii: string): Map<string, string> {
  * later in the list override earlier ones, as they do in the game.
  */
 export function readModCompanyNames(
-  modPaths: readonly string[],
-  onUnreadable: (modPath: string, reason: string) => void,
+  mods: readonly ModFiles[],
 ): Map<string, string> {
   const names = new Map<string, string>();
-  for (const modPath of modPaths) {
-    let files: TextFile[];
-    try {
-      files = readCompanyFiles(modPath);
-    } catch (err) {
-      onUnreadable(modPath, err instanceof Error ? err.message : String(err));
-      continue;
-    }
-    // e.g., foo.dlc_tx.sui before foo.sui, so that the latter's name is used.
-    files.sort(
-      (a, b) =>
-        Number(b.name.includes('.dlc_')) - Number(a.name.includes('.dlc_')),
-    );
-    for (const { text } of files) {
+  for (const mod of mods) {
+    const files = mod
+      .list(companyDir)
+      .filter(name => /\.su?ii?$/i.test(name))
+      // e.g., foo.dlc_tx.sui before foo.sui, so that the latter's name is used.
+      .sort(
+        (a, b) => Number(b.includes('.dlc_')) - Number(a.includes('.dlc_')),
+      );
+    for (const file of files) {
+      const text = mod.read(`${companyDir}/${file}`)?.toString('utf-8') ?? '';
       for (const [token, name] of parseCompanyNames(text)) {
         names.set(token, name);
       }
     }
   }
   return names;
-}
-
-function readCompanyFiles(modPath: string): TextFile[] {
-  const isCompanyFile = (name: string) => /\.su?ii?$/i.test(name);
-
-  if (fs.statSync(modPath).isDirectory()) {
-    const dir = path.join(modPath, companyDir);
-    if (!fs.existsSync(dir)) {
-      return [];
-    }
-    return fs
-      .readdirSync(dir)
-      .filter(isCompanyFile)
-      .map(name => ({
-        name,
-        text: fs.readFileSync(path.join(dir, name), 'utf-8'),
-      }));
-  }
-
-  const archive = new ScsArchive(modPath, path.basename(modPath));
-  try {
-    if (archive.isValid()) {
-      const { directories, files } = archive.parseEntries();
-      return (directories.get(companyDir)?.files ?? [])
-        .filter(isCompanyFile)
-        .map(name => ({
-          name,
-          text:
-            files.get(`${companyDir}/${name}`)?.read().toString('utf-8') ?? '',
-        }));
-    }
-  } finally {
-    archive.dispose();
-  }
-  // not a (supported) SCS archive: mods can also be plain zip files.
-  return readZipDir(modPath, companyDir).filter(f => isCompanyFile(f.name));
 }
 
 /** Decodes \" and \\, and \xNN escapes, which are bytes of UTF-8 text. */

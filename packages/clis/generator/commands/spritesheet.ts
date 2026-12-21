@@ -41,6 +41,12 @@ export const builder = (yargs: Argv) =>
       coerce: untildify,
       demandOption: true,
     })
+    .option('iconOverridesDir', {
+      describe:
+        'Path to dir with .png files to use instead of same-named icons',
+      type: 'string',
+      coerce: untildify,
+    })
     .option('dryRun', {
       describe: "Don't write out any files.",
       type: 'boolean',
@@ -60,6 +66,7 @@ export async function handler(args: BuilderArguments<typeof builder>) {
     pois,
     args.inputDir,
     resourcesDir,
+    args.iconOverridesDir,
   );
   if (!args.dryRun) {
     logger.log('writing sprites(@2x).{json,png}...');
@@ -90,6 +97,7 @@ async function createSpritesheet(
   pois: readonly Poi[],
   inputDir: string,
   resourcesDir: string,
+  iconOverridesDir: string | undefined,
 ): Promise<{
   image: Buffer;
   coordinates: Record<string, SpriteLocation>;
@@ -106,9 +114,13 @@ async function createSpritesheet(
     path.join(resourcesDir, 'stopsign.png'),
     path.join(resourcesDir, 'trafficlight.png'),
   ];
-  const poiPngPaths = [...new Set(pois.map(o => o.icon))].map(name =>
-    path.join(inputDir, 'icons', name + '.png'),
-  );
+  const poiPngPaths = [...new Set(pois.map(o => o.icon))].map(name => {
+    const override =
+      iconOverridesDir && path.join(iconOverridesDir, name + '.png');
+    return override && fs.existsSync(override)
+      ? override
+      : path.join(inputDir, 'icons', name + '.png');
+  });
   const origPngs = [...resourcesPaths, ...poiPngPaths];
   const missingPngs = origPngs.filter(p => !fs.existsSync(p));
   if (missingPngs.length) {
