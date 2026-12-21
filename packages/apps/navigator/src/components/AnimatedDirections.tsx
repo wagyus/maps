@@ -28,6 +28,7 @@ const toDirectionsProps = (
   const showLaneHint = distance <= 5_000;
   return {
     direction: step.direction,
+    roundaboutExitNumber: step.roundaboutExitNumber,
     length,
     unit,
     banner: step.banner,

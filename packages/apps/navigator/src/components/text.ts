@@ -268,7 +268,7 @@ export function toStepText(maneuver: StepManeuver): string {
       case BranchType.ROUND_B:
         // TODO
         if (!strings.length) {
-          strings.push('at the roundabout, ');
+          strings.push('at the roundabout,');
         } else {
           strings.push('enter the roundabout, then');
         }
@@ -312,7 +312,7 @@ export function toStepText(maneuver: StepManeuver): string {
 }
 
 // https://stackoverflow.com/a/31615643
-function getNumberWithOrdinal(n: number): string {
+export function getNumberWithOrdinal(n: number): string {
   const s = ['th', 'st', 'nd', 'rd'],
     v = n % 100;
   return n + (s[(v - 20) % 10] || s[v] || s[0]);

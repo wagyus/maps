@@ -45,6 +45,8 @@ export type StepManeuver = BaseStepManeuver &
     | {
         direction: NonRoundaboutBranchType;
         laneHint?: LaneHint;
+        /** Only for ROUND_EXIT: the number of the exit being taken. */
+        roundaboutExitNumber?: number;
       }
     | {
         direction: RoundaboutBranchType;

@@ -13,6 +13,8 @@ export interface LaneIconProps {
   activeBranch?: BranchType;
   highlightColor?: string;
   dimColor?: string;
+  /** Shown in the middle of roundabouts. */
+  roundaboutExitNumber?: number;
 }
 
 export const LaneIcon = (props: LaneIconProps) => {
@@ -281,6 +283,7 @@ export const LaneIcon = (props: LaneIconProps) => {
           <Roundabout
             key={index}
             type={type}
+            exitNumber={props.roundaboutExitNumber}
             highlightColor={highlightColor}
             dimColor={dimColor}
           />
@@ -621,6 +624,7 @@ interface RoundaboutProps {
     | BranchType.ROUND_L
     | BranchType.ROUND_BL
     | BranchType.ROUND_B;
+  exitNumber?: number;
   highlightColor: string;
   dimColor: string;
 }
@@ -685,7 +689,7 @@ const RoundaboutExitArrow = (props: {
 };
 
 const Roundabout = (props: RoundaboutProps) => {
-  const { type, highlightColor, dimColor } = props;
+  const { type, exitNumber, highlightColor, dimColor } = props;
   const center = 12;
   const radius = 4.5;
   const strokeWidth = 2;
@@ -726,6 +730,20 @@ const Roundabout = (props: RoundaboutProps) => {
         strokeWidth={strokeWidth}
         arrowRotation={180 - degrees}
       />
+      {exitNumber != null && (
+        <text
+          x={center}
+          y={center}
+          textAnchor={'middle'}
+          dominantBaseline={'central'}
+          fontSize={5.5}
+          fontWeight={'bold'}
+          stroke={'none'}
+          fill={highlightColor}
+        >
+          {exitNumber}
+        </text>
+      )}
     </g>
   );
 };

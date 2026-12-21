@@ -9,12 +9,13 @@ import type { ForwardedRef, Ref } from 'react';
 import { forwardRef, memo } from 'react';
 import { LaneIcon } from './LaneIcon';
 import { SpriteImage } from './SpriteImage';
+import { getNumberWithOrdinal } from './text';
 
 const bgColor = Color('hsl(151,82%,35%)');
 
 type DirectionsProps = Pick<
   StepManeuver,
-  'direction' | 'banner' | 'laneHint' | 'thenHint'
+  'direction' | 'banner' | 'laneHint' | 'thenHint' | 'roundaboutExitNumber'
 > & {
   length: number;
   unit: string;
@@ -45,6 +46,7 @@ export const Directions = memo(
                 <LaneIcon
                   // TODO take into account 'depart' and 'arrive'
                   branches={[props.direction]}
+                  roundaboutExitNumber={props.roundaboutExitNumber}
                   highlightColor={
                     isRoundaboutBranchType(props.direction) ||
                     props.direction === BranchType.ROUND_EXIT
@@ -68,6 +70,11 @@ export const Directions = memo(
                 {length} {unit}
               </Typography>
             </Stack>
+            {props.roundaboutExitNumber != null && (
+              <Typography level={'h2'} textColor={'#fff'}>
+                {getNumberWithOrdinal(props.roundaboutExitNumber)} exit
+              </Typography>
+            )}
             {props.banner && (
               <Stack direction={'row'} alignItems={'center'} gap={1}>
                 {props.banner.icon && (

@@ -331,22 +331,20 @@ export class RouteStepBuilder {
     const exit = this.roundaboutData.descs[descIndex].paths
       .get(entryNodeUid)
       ?.get(exitNodeUid);
-    assert(
-      exit != null ||
-        this.roundaboutData.descs[descIndex].cycleNodeUids.includes(
-          exitNodeUid,
-        ),
-      `roundabout flush at unexpected node ${exitNodeUid.toString(16)}`,
-    );
+    // there's no exit if the route ends inside the roundabout, or if the exit is
+    // missing from the roundabout data. keep the original maneuver in that case.
     if (exit != null) {
       const direction = toRoundaboutBranchType(exit.angle);
       const roundaboutExitNumber = exit.exitIndex + 1;
       step.maneuver = {
         lonLat: step.maneuver.lonLat,
-        banner: step.maneuver.banner,
+        // signs near the entrance aren't about the road being exited to.
+        banner: lastStep ? lastStep.maneuver.banner : step.maneuver.banner,
         direction,
         roundaboutExitNumber,
       };
+      // same goes for the numbered roads that go through the roundabout.
+      step.numberedRoad = undefined;
     }
 
     const prevStep = this.steps.at(-1);
@@ -360,6 +358,7 @@ export class RouteStepBuilder {
         lonLat: lastStep.maneuver.lonLat,
         banner: lastStep.maneuver.banner,
         direction: BranchType.ROUND_EXIT,
+        roundaboutExitNumber: exit && exit.exitIndex + 1,
       };
       this.averageStepJoinPoint(step, lastStep);
       this.steps.push(lastStep);
@@ -516,7 +515,11 @@ export class RouteStepBuilder {
         // prevStep and curStep are close enough that a `thenHint` would be
         // useful.
         const curDirection = curStep.maneuver.direction;
-        if (curDirection !== BranchType.THROUGH) {
+        if (
+          curDirection !== BranchType.THROUGH &&
+          // already implied by the roundabout maneuver.
+          curDirection !== BranchType.ROUND_EXIT
+        ) {
           prevStep.maneuver.thenHint = {
             direction: curDirection,
           };
@@ -904,7 +907,7 @@ function toBranchType(
   }
 }
 
-function toRoundaboutBranchType(theta: number): RoundaboutBranchType {
+export function toRoundaboutBranchType(theta: number): RoundaboutBranchType {
   const degrees = Math.round(theta * 57.29578);
   const isNeg = degrees < 0;
   const abs = Math.abs(degrees);
@@ -916,7 +919,8 @@ function toRoundaboutBranchType(theta: number): RoundaboutBranchType {
     return isNeg ? BranchType.ROUND_L : BranchType.ROUND_R;
   } else if (abs <= 157.5) {
     return isNeg ? BranchType.ROUND_BL : BranchType.ROUND_BR;
-  } else if (abs <= 180) {
+  } else if (abs <= 225) {
+    // exits for turning around can be past the entrance.
     return BranchType.ROUND_B;
   } else {
     throw new Error('unexpected angle ' + abs);

@@ -251,19 +251,19 @@ export function detectCompositeRoundabouts(
     adjacencyList,
     degrees: computeDegrees(adjacencyList),
   };
-  const res = roundaboutCycles.map(cycle => {
-    bar.increment();
-    return calculateRoundaboutLaneInfo(cycle, context);
-  });
+  const res = roundaboutCycles
+    .map(cycle => {
+      bar.increment();
+      return calculateRoundaboutLaneInfo(cycle, context);
+    })
+    // ignore loops with a single entrance, like cul-de-sacs.
+    .filter(desc => desc.paths.size > 1);
   logger.success(
-    roundaboutCycles.length,
+    res.length,
     'descriptions calculated in',
     Number(((Date.now() - startTime) / 1000).toFixed(1)),
     'seconds',
   );
-
-  // 7. TODO FURTHER filter out cycles that have only one entrance + one exit,
-  //     and the entry + exit share the same node (to filter out "courts").
 
   // debug
 

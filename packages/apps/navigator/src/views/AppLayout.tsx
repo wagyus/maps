@@ -156,11 +156,14 @@ const HudStackGridItem = observer(
       if (!showRouteStack.get()) {
         return 0;
       }
-      const banner = routeStore.activeRouteDirection?.banner;
-      if (banner?.toward != null) {
-        return 21;
-      }
-      return banner?.text != null ? 18 : 14;
+      const direction = routeStore.activeRouteDirection;
+      const { banner, roundaboutExitNumber } = direction ?? {};
+      return (
+        14 +
+        (banner?.text != null ? 4 : 0) +
+        (banner?.toward != null ? 3 : 0) +
+        (roundaboutExitNumber != null ? 4 : 0)
+      );
     });
     const portraitPb = computed(() => (showRouteStack.get() ? 13 : 0));
     return (
