@@ -26,7 +26,7 @@ import type {
   ProcessedSearchData,
   SearchIndices,
 } from '../../domain/lookup-data';
-import type { SearchResult } from '../../types';
+import type { FuelPrice, SearchResult } from '../../types';
 import type { CompanyNames } from './company-names';
 import { renameCompanyResult, toServiceAreaDescription } from './company-names';
 
@@ -195,7 +195,11 @@ export function readAndProcessSearchData(
       })
       .toArray();
 
-  const searchData = searchResults.concat(facilityResults);
+  const searchData = addFuelPrices(
+    searchResults.concat(facilityResults),
+    context.tsMapData.countries.values(),
+    context.tsMapData.map === 'usa' ? 'USD' : 'EUR',
+  );
 
   const searchDataLngLatRTree = new PointRBush<{
     x: number;
@@ -217,6 +221,23 @@ export function readAndProcessSearchData(
     ...searchIndices,
     searchDataLngLatRTreeJSON: searchDataLngLatRTree.toJSON(),
   };
+}
+
+/** Adds the state's fuel price to the places that sell fuel. */
+export function addFuelPrices<T extends SearchResult>(
+  results: T[],
+  countries: Iterable<Pick<Country, 'code' | 'fuelPrice'>>,
+  currency: FuelPrice['currency'],
+): T[] {
+  const prices = new Map(
+    [...countries].map(({ code, fuelPrice }) => [code, fuelPrice]),
+  );
+  return results.map(result => {
+    const perLiter = prices.get(result.stateCode);
+    return result.facilityUrls.includes('/icons/gas_ico.png') && perLiter
+      ? { ...result, fuelPrice: { perLiter, currency } }
+      : result;
+  });
 }
 
 function toSearchTags(facilityIcon: FacilityIcon): string[] {

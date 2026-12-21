@@ -3,6 +3,7 @@ import { UnreachableError } from '@truckermudgeon/base/precon';
 import { formatOrdinal } from '@truckermudgeon/base/text';
 import { BranchType } from '@truckermudgeon/navigation/constants';
 import type {
+  FuelPrice,
   SearchResult,
   StepManeuver,
 } from '@truckermudgeon/navigation/types';
@@ -18,6 +19,23 @@ export const defaultMetricOptions = {
   abbreviateUnits: true,
   forceSingular: false,
 } as const;
+
+const litersPerGallon = 3.785411784;
+
+/** e.g., "$8.21/gal", or "€1.50/L". */
+export function toFuelPriceString(
+  { perLiter, currency }: FuelPrice,
+  units: 'imperial' | 'metric',
+): string {
+  const price = units === 'imperial' ? perLiter * litersPerGallon : perLiter;
+  const formatted = new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(price);
+  return `${formatted}/${units === 'imperial' ? 'gal' : 'L'}`;
+}
 
 export function toLengthAndUnit(
   meters: number,

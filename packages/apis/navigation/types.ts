@@ -75,7 +75,14 @@ export type SearchResult = SearchProperties & {
   nodeUid: string;
   lonLat: [number, number];
   facilityUrls: string[];
+  /** For places that sell fuel: the state's price, which pumps vary a bit. */
+  fuelPrice?: FuelPrice;
 };
+
+export interface FuelPrice {
+  perLiter: number;
+  currency: 'USD' | 'EUR';
+}
 
 export type SearchResultWithRelativeTruckInfo = SearchResult & {
   distance: number;

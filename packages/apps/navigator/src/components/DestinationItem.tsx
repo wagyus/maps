@@ -18,6 +18,7 @@ import {
   toLengthAndUnit as _toLengthAndUnit,
   defaultImperialOptions,
   defaultMetricOptions,
+  toFuelPriceString,
   toLocationString,
 } from './text';
 
@@ -88,6 +89,20 @@ export const DestinationItem = (props: {
                 >
                   {toLocationString(props.destination)}
                 </Typography>
+                {props.destination.fuelPrice && (
+                  <Typography
+                    fontSize={'sm'}
+                    fontWeight={'bold'}
+                    color={'success'}
+                    flexShrink={0}
+                    title={'State fuel price; pumps vary a little.'}
+                  >
+                    {toFuelPriceString(
+                      props.destination.fuelPrice,
+                      props.units,
+                    )}
+                  </Typography>
+                )}
                 <Typography color={'neutral'} fontSize={'md'} flexGrow={0}>
                   {toLengthAndUnit(props.destination.distance).length}
                   <Typography fontSize={'xs'}>
