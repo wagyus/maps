@@ -5,6 +5,8 @@ import { TwoLetter as TextCompassPrimary } from './Compass.stories';
 import { Fab } from './Fab';
 import { Plain, Solid } from './Fab.stories';
 import { HudStack } from './HudStack';
+import { RestTimer } from './RestTimer';
+import { Rested } from './RestTimer.stories';
 import { SpeedLimit } from './SpeedLimit';
 import {
   KPH as KphSpeedLimit,
@@ -40,6 +42,7 @@ export const MPH: Story = {
   args: {
     Direction: () => <Compass {...TextCompassPrimary.args} />,
     SpeedLimit: () => <SpeedLimit {...MphSpeedLimit.args} />,
+    RestTimer: () => <RestTimer {...Rested.args} />,
     RecenterFab: () => <Fab {...Plain.args} />,
     RouteFab: () => <Fab {...Solid.args} />,
     SearchFab: () => <Fab {...Solid.args} />,
@@ -50,6 +53,7 @@ export const KPH: Story = {
   args: {
     Direction: () => <Compass {...TextCompassPrimary.args} />,
     SpeedLimit: () => <SpeedLimit {...KphSpeedLimit.args} />,
+    RestTimer: () => <RestTimer {...Rested.args} />,
     RecenterFab: () => <Fab {...Plain.args} />,
     RouteFab: () => <Fab {...Solid.args} />,
     SearchFab: () => <Fab {...Solid.args} />,

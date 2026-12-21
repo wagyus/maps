@@ -5,6 +5,7 @@ import { observer } from 'mobx-react-lite';
 import { Compass } from '../components/Compass';
 import { Fab } from '../components/Fab';
 import { HudStack } from '../components/HudStack';
+import { RestTimer } from '../components/RestTimer';
 import { SpeedLimit } from '../components/SpeedLimit';
 import { BearingMode } from '../stores/camera';
 import { useCameraStore } from '../stores/hooks/use-camera';
@@ -17,6 +18,7 @@ export const Controls = () => (
   <HudStack
     Direction={CompassControl}
     SpeedLimit={SpeedLimitControl}
+    RestTimer={RestTimerControl}
     RecenterFab={RecenterFab}
     RouteFab={RouteFab}
     SearchFab={SearchFab}
@@ -55,6 +57,19 @@ const SpeedLimitControl = observer(() => {
       units={controls.units}
       limit={controls.limit}
       speed={controls.speed}
+    />
+  );
+});
+
+const RestTimerControl = observer(() => {
+  const controls = useControlsStore();
+  if (controls.minutesUntilRest == null) {
+    return <></>;
+  }
+  return (
+    <RestTimer
+      minutesLeft={controls.minutesUntilRest}
+      maxMinutes={controls.maxDrivingMinutes}
     />
   );
 });

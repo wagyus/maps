@@ -49,6 +49,7 @@ export class TelemetryService {
               if (session.bindingStale) {
                 session.bindingStale = false;
               }
+              this.controls.minutesUntilRest = gameState.minutesUntilRest;
               if (session.map === 'usa') {
                 this.controls.limit = gameState.speedLimit.mph;
                 this.controls.speed = Math.round(speedAbs * 2.236936);

@@ -39,6 +39,10 @@ export function toGameState(telemetry: TruckSimTelemetry): GameState {
       mph: telemetry.navigation.speedLimit.mph,
       kph: telemetry.navigation.speedLimit.kph,
     },
+    minutesUntilRest:
+      telemetry.navigation.nextRestStop != null
+        ? Math.round(telemetry.navigation.nextRestStop / 60_000)
+        : undefined,
     scale: telemetry.game.scale,
   };
 }

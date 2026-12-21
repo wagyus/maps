@@ -234,6 +234,8 @@ export interface GameState extends TelemetrySample {
   // world stuff
   game: 'ats' | 'ets2';
   speedLimit: { mph: number; kph: number };
+  /** In-game minutes until the driver has to sleep. Negative when overdue. */
+  minutesUntilRest?: number;
   scale: number;
 }
 

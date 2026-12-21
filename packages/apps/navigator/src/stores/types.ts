@@ -16,6 +16,10 @@ export interface ControlsStore {
   bearing: number;
   limit: number;
   speed: number;
+  /** In-game minutes until the driver has to sleep. Negative when overdue. */
+  minutesUntilRest: number | undefined;
+  /** How long the driver can drive between sleeps, in in-game minutes. */
+  readonly maxDrivingMinutes: number;
   readonly units: 'imperial' | 'metric';
   readonly showRecenterFab: boolean;
   readonly showRouteFab: boolean;

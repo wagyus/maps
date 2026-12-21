@@ -4,6 +4,7 @@ import type { ReactElement } from 'react';
 export const HudStack = (props: {
   Direction: () => ReactElement;
   SpeedLimit: () => ReactElement;
+  RestTimer: () => ReactElement;
   RecenterFab: () => ReactElement;
   RouteFab: () => ReactElement;
   SearchFab: () => ReactElement;
@@ -19,6 +20,7 @@ export const HudStack = (props: {
       >
         <props.Direction />
         <props.SpeedLimit />
+        <props.RestTimer />
       </Stack>
       <Stack
         alignSelf={'end'}

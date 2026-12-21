@@ -12,6 +12,7 @@ export class ControlsStoreImpl implements ControlsStore {
   bearing = 0;
   limit = 0;
   speed = 0;
+  minutesUntilRest: number | undefined = undefined;
 
   constructor(
     private readonly session: SessionStore,
@@ -24,6 +25,11 @@ export class ControlsStoreImpl implements ControlsStore {
 
   get units(): 'imperial' | 'metric' {
     return this.session.map === 'usa' ? 'imperial' : 'metric';
+  }
+
+  get maxDrivingMinutes(): number {
+    // `maximum_driving_time` in each game's def/economy_data.sii
+    return this.session.map === 'usa' ? 14 * 60 : 11 * 60;
   }
 
   get showRecenterFab(): boolean {

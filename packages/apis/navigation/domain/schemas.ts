@@ -31,6 +31,9 @@ export const JobLocationSchema = z.object({
 export const TruckSimTelemetrySchema = z.object({
   navigation: z.object({
     speedLimit: SpeedSchema,
+    // in-game milliseconds until the driver has to sleep. negative when overdue.
+    // optional, because older telemetry clients don't send it.
+    nextRestStop: z.number().optional(),
   }),
   truck: z.object({
     speed: SpeedSchema,
