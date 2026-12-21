@@ -1,7 +1,10 @@
 import type { TRPCClient } from '@trpc/client';
 import type { AppRouter } from '@truckermudgeon/navigation/types';
+import { createBalanceReader } from './balance-reader';
 import type { TelemetryReader } from './get-telemetry';
 import { strip } from './strip-telemetry';
+
+const BALANCE_UPDATE_MS = 15_000;
 
 type PushState = 'neverPushed' | 'waitingForTelemetry' | 'pushed';
 
@@ -17,6 +20,10 @@ export function startTelemetryLoop(options: {
   let telemetryPushState: PushState = 'neverPushed';
   let lastPushed: number;
   const deltas: number[] = [];
+  const balanceReader = createBalanceReader({
+    onError: err => console.log('could not read bank balance:', err),
+  });
+  let balanceUpdatedAt = 0;
   const updatePushState = (newState: PushState) => {
     if (newState !== telemetryPushState) {
       console.log(new Date(), 'telemetry state:', newState);
@@ -48,8 +55,12 @@ export function startTelemetryLoop(options: {
     updatePushState('pushed');
     options.onTelemetry?.('normal');
     lastPushed = Date.now();
+    if (lastPushed - balanceUpdatedAt >= BALANCE_UPDATE_MS) {
+      balanceUpdatedAt = lastPushed;
+      void balanceReader.update(telemetry.game.game.name as 'ats' | 'ets2');
+    }
     telemetryClient.push
-      .mutate({ data: strip(telemetry) })
+      .mutate({ data: strip(telemetry, balanceReader.read()) })
       .then(() => {
         const delta = Date.now() - lastPushed;
         deltas.push(delta);

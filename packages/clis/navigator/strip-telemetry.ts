@@ -1,7 +1,8 @@
 import type { TruckSimTelemetry } from '@truckermudgeon/navigation/types';
 import type { TelemetryData } from 'trucksim-telemetry';
+import type { Balance } from './balance-reader';
 
-export function strip(t: TelemetryData): TruckSimTelemetry {
+export function strip(t: TelemetryData, balance?: Balance): TruckSimTelemetry {
   return {
     navigation: {
       speedLimit: t.navigation.speedLimit,
@@ -9,6 +10,12 @@ export function strip(t: TelemetryData): TruckSimTelemetry {
     },
     truck: {
       speed: t.truck.speed,
+      odometer: t.truck.odometer,
+      fuel: {
+        value: t.truck.fuel.value,
+        capacity: t.truck.fuel.capacity,
+        range: t.truck.fuel.range,
+      },
       position: t.truck.position,
       orientation: {
         heading: t.truck.orientation.heading,
@@ -38,6 +45,21 @@ export function strip(t: TelemetryData): TruckSimTelemetry {
     job: {
       destination: t.job.destination,
       source: t.job.source,
+      cargo: {
+        name: t.job.cargo.name,
+        mass: t.job.cargo.mass,
+        isLoaded: t.job.cargo.isLoaded,
+      },
+    },
+    jobEnd: t.events && {
+      time: t.events.job.delivered.deliveredTimestamp.value,
+      delivered: t.events.job.delivered.active,
+      cancelled: t.events.job.cancelled.active,
+      distanceKm: t.events.job.delivered.distance.km,
+    },
+    bank: balance && {
+      balance: balance.balance,
+      ageMs: Math.max(0, Date.now() - balance.savedAt),
     },
     game: {
       game: {

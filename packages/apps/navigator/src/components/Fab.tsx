@@ -13,6 +13,7 @@ export const Fab = (props: {
   show: boolean;
   variant?: 'solid' | 'plain'; // defaults to 'solid'
   backgroundColor?: string; // defaults to 'primary.500'
+  label?: string;
   Icon: () => ReactElement;
   onClick: () => void;
 }) => {
@@ -44,6 +45,7 @@ export const Fab = (props: {
           <IconButton
             ref={ref}
             size={'lg'}
+            aria-label={props.label}
             color={'primary'}
             variant={props.variant ?? 'solid'}
             sx={{

@@ -37,6 +37,15 @@ export const TruckSimTelemetrySchema = z.object({
   }),
   truck: z.object({
     speed: SpeedSchema,
+    // these are optional, because older telemetry clients don't send them.
+    odometer: z.number().optional(), // km
+    fuel: z
+      .object({
+        value: z.number(), // liters
+        capacity: z.number(), // liters
+        range: z.number(), // km
+      })
+      .optional(),
     position: PositionSchema,
     orientation: OrientationSchema,
     acceleration: z.object({
@@ -54,7 +63,31 @@ export const TruckSimTelemetrySchema = z.object({
   job: z.object({
     destination: JobLocationSchema,
     source: JobLocationSchema,
+    cargo: z
+      .object({
+        name: z.string().max(200),
+        mass: z.number(), // kg
+        isLoaded: z.boolean(),
+      })
+      .optional(),
   }),
+  // about the last job that was delivered or cancelled
+  jobEnd: z
+    .object({
+      time: z.number(), // minutes since Day 0
+      // these flip whenever a job is delivered or cancelled
+      delivered: z.boolean(),
+      cancelled: z.boolean(),
+      distanceKm: z.number(),
+    })
+    .optional(),
+  // from the latest save file
+  bank: z
+    .object({
+      balance: z.number(),
+      ageMs: z.number(),
+    })
+    .optional(),
   game: z.object({
     game: z.object({
       name: z.enum(['ats', 'ets2']),

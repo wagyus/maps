@@ -1,11 +1,14 @@
 import { Stack } from '@mui/joy';
 import type { ReactElement } from 'react';
 
+const SHORT_SCREEN = '@media (max-height: 500px)';
+
 export const HudStack = (props: {
   Direction: () => ReactElement;
   SpeedLimit: () => ReactElement;
-  RestTimer: () => ReactElement;
+  Panels: () => ReactElement;
   RecenterFab: () => ReactElement;
+  OptionsFab: () => ReactElement;
   RouteFab: () => ReactElement;
   SearchFab: () => ReactElement;
 }) => {
@@ -16,20 +19,28 @@ export const HudStack = (props: {
         gap={2}
         alignSelf={'end'}
         alignItems={'end'}
-        sx={{ pointerEvents: 'auto' }}
+        sx={{
+          pointerEvents: 'auto',
+          // there isn't enough room for one column on sideways phones.
+          [SHORT_SCREEN]: { flexDirection: 'row-reverse', alignItems: 'start' },
+        }}
       >
         <props.Direction />
         <props.SpeedLimit />
-        <props.RestTimer />
+        <props.Panels />
       </Stack>
       <Stack
+        direction={'row'}
         alignSelf={'end'}
-        alignItems={'center'}
+        alignItems={'end'}
         sx={{ pointerEvents: 'auto' }}
       >
         <props.RecenterFab />
-        <props.RouteFab />
-        <props.SearchFab />
+        <props.OptionsFab />
+        <Stack>
+          <props.RouteFab />
+          <props.SearchFab />
+        </Stack>
       </Stack>
     </Stack>
   );

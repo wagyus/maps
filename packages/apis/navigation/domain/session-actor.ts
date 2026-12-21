@@ -3,6 +3,7 @@ import type {
   JobState,
   RouteIndex,
   TrailerState,
+  TripSummary,
   TruckSimTelemetry,
 } from '../types';
 import type { JobEventEmitter } from './actor/detect-job-events';
@@ -15,6 +16,8 @@ import type { ThemeModeEventEmitter } from './actor/detect-theme-mode-events';
 import { detectThemeModeEvents } from './actor/detect-theme-mode-events';
 import type { TrailerEventEmitter } from './actor/detect-trailer-events';
 import { detectTrailerEvents } from './actor/detect-trailer-events';
+import type { TripEventEmitter } from './actor/detect-trip-events';
+import { detectTripEvents } from './actor/detect-trip-events';
 import type { RouteWithLookup, RoutingService } from './actor/generate-routes';
 import { generateRoutes } from './actor/generate-routes';
 import { routeToJob } from './actor/route-to-job';
@@ -33,6 +36,7 @@ export type SessionActor = {
   ReturnType<typeof detectMapEvents> &
   ReturnType<typeof detectRouteEvents> &
   ReturnType<typeof detectTrailerEvents> &
+  ReturnType<typeof detectTripEvents> &
   ReturnType<typeof detectThemeModeEvents> & {
     readonly gameContext: GameContext | undefined;
     readonly code: string;
@@ -64,6 +68,7 @@ export class SessionActorImpl implements SessionActor {
   readonly mapEventEmitter: MapEventEmitter;
   readonly routeEventEmitter: RouteEventEmitter;
   readonly trailerEventEmitter: Omit<TrailerEventEmitter, 'emit'>;
+  readonly tripEventEmitter: TripEventEmitter;
   readonly themeModeEventEmitter: Omit<ThemeModeEventEmitter, 'emit'>;
 
   readonly readActiveRoute: () => RouteWithLookup | undefined;
@@ -72,6 +77,7 @@ export class SessionActorImpl implements SessionActor {
   readonly readRouteIndex: () => RouteIndex | undefined;
   readonly readTelemetry: () => TruckSimTelemetry | undefined;
   readonly readTrailerState: () => TrailerState | undefined;
+  readonly readCompletedTrip: () => TripSummary | undefined;
   readonly readThemeMode: () => 'light' | 'dark';
 
   readonly setActiveRoute: (route: RouteWithLookup | undefined) => void;
@@ -120,6 +126,9 @@ export class SessionActorImpl implements SessionActor {
     const trailerRes = detectTrailerEvents({
       telemetryEventEmitter,
     });
+    const tripRes = detectTripEvents({
+      telemetryEventEmitter,
+    });
     const themeModeRes = detectThemeModeEvents({
       telemetryEventEmitter,
       getGraphAndMapData,
@@ -129,6 +138,7 @@ export class SessionActorImpl implements SessionActor {
     this.mapEventEmitter = mapRes.mapEventEmitter;
     this.routeEventEmitter = routeRes.routeEventEmitter;
     this.trailerEventEmitter = trailerRes.trailerEventEmitter;
+    this.tripEventEmitter = tripRes.tripEventEmitter;
     this.themeModeEventEmitter = themeModeRes.themeModeEventEmitter;
 
     this.readActiveRoute = routeRes.readActiveRoute;
@@ -137,6 +147,7 @@ export class SessionActorImpl implements SessionActor {
     this.readRouteIndex = routeRes.readRouteIndex;
     this.readTelemetry = () => this.latestTelemetry.get();
     this.readTrailerState = trailerRes.readTrailerState;
+    this.readCompletedTrip = tripRes.readCompletedTrip;
     this.readThemeMode = themeModeRes.readThemeMode;
 
     this.setActiveRoute = routeRes.setActiveRoute;
@@ -214,6 +225,7 @@ export class SessionActorImpl implements SessionActor {
     this.mapEventEmitter.removeAllListeners();
     this.routeEventEmitter.removeAllListeners();
     this.trailerEventEmitter.removeAllListeners();
+    this.tripEventEmitter.removeAllListeners();
     this.themeModeEventEmitter.removeAllListeners();
     this.latestTelemetry.dispose();
   }

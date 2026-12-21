@@ -3,6 +3,7 @@ import type {
   ControlsStore,
   MapPaddingStore,
   NavSheetStore,
+  OptionsStore,
   RouteStore,
   SessionStore,
   UIEnvironmentStore,
@@ -24,6 +25,7 @@ export class RootStore {
   readonly controls: ControlsStore;
   readonly uiEnv: UIEnvironmentStore;
   readonly mapPadding: MapPaddingStore;
+  readonly options: OptionsStore;
 
   constructor(opts: {
     session: SessionStore;
@@ -33,6 +35,7 @@ export class RootStore {
     controls: ControlsStore;
     uiEnv: UIEnvironmentStore;
     mapPadding: MapPaddingStore;
+    options: OptionsStore;
   }) {
     this.session = opts.session;
     this.camera = opts.camera;
@@ -41,5 +44,6 @@ export class RootStore {
     this.controls = opts.controls;
     this.uiEnv = opts.uiEnv;
     this.mapPadding = opts.mapPadding;
+    this.options = opts.options;
   }
 }

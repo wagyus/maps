@@ -197,6 +197,10 @@ export type ActorEvent =
       type: 'segmentComplete';
       data: SegmentInfo;
     }
+  | {
+      type: 'tripComplete';
+      data: TripSummary;
+    }
   // signals to the webapp that its viewer<->telemetry binding is dead and it
   // should clear local credentials and re-pair. Emitted by subscribeToDevice
   // when no positionUpdate arrives within a timeout.
@@ -207,6 +211,21 @@ export type ActorEvent =
 export interface TrailerState {
   attached: false;
   position: [lon: number, lat: number];
+}
+
+/** The fuel economy of a job, from picking up its cargo to delivering it. */
+export interface TripSummary {
+  id: number;
+  cargoName: string;
+  cargoMassKg: number;
+  /** How much of the job was measured. */
+  distanceKm: number;
+  /** The length of the job according to the game. */
+  jobDistanceKm: number;
+  fuelLiters: number;
+  expectedLitersPer100Km: number;
+  /** [0, 100] */
+  score: number;
 }
 
 export interface JobState {
@@ -236,6 +255,16 @@ export interface GameState extends TelemetrySample {
   speedLimit: { mph: number; kph: number };
   /** In-game minutes until the driver has to sleep. Negative when overdue. */
   minutesUntilRest?: number;
+  fuel?: {
+    /** [0, 1] */
+    level: number;
+    rangeKm: number;
+  };
+  /** From the latest save file, so it can be a few minutes old. */
+  bank?: {
+    balance: number;
+    minutesOld: number;
+  };
   scale: number;
 }
 

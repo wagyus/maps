@@ -42,8 +42,9 @@ export const MPH: Story = {
   args: {
     Direction: () => <Compass {...TextCompassPrimary.args} />,
     SpeedLimit: () => <SpeedLimit {...MphSpeedLimit.args} />,
-    RestTimer: () => <RestTimer {...Rested.args} />,
+    Panels: () => <RestTimer {...Rested.args} />,
     RecenterFab: () => <Fab {...Plain.args} />,
+    OptionsFab: () => <Fab {...Plain.args} />,
     RouteFab: () => <Fab {...Solid.args} />,
     SearchFab: () => <Fab {...Solid.args} />,
   },
@@ -53,8 +54,9 @@ export const KPH: Story = {
   args: {
     Direction: () => <Compass {...TextCompassPrimary.args} />,
     SpeedLimit: () => <SpeedLimit {...KphSpeedLimit.args} />,
-    RestTimer: () => <RestTimer {...Rested.args} />,
+    Panels: () => <RestTimer {...Rested.args} />,
     RecenterFab: () => <Fab {...Plain.args} />,
+    OptionsFab: () => <Fab {...Plain.args} />,
     RouteFab: () => <Fab {...Solid.args} />,
     SearchFab: () => <Fab {...Solid.args} />,
   },

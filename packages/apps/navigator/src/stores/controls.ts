@@ -1,3 +1,4 @@
+import type { TripSummary } from '@truckermudgeon/navigation/types';
 import { makeAutoObservable } from 'mobx';
 import { CameraMode } from './camera';
 import type {
@@ -8,11 +9,16 @@ import type {
   SessionStore,
 } from './types';
 
+const DISMISSED_TRIP_KEY = 'dismissedTrip';
+
 export class ControlsStoreImpl implements ControlsStore {
   bearing = 0;
   limit = 0;
   speed = 0;
   minutesUntilRest: number | undefined = undefined;
+  fuel: ControlsStore['fuel'] = undefined;
+  bank: ControlsStore['bank'] = undefined;
+  completedTrip: TripSummary | undefined = undefined;
 
   constructor(
     private readonly session: SessionStore,
@@ -42,5 +48,23 @@ export class ControlsStoreImpl implements ControlsStore {
 
   get showSearchFab(): boolean {
     return !!this.route.activeRoute && !this.navSheet.showNavSheet;
+  }
+
+  get showOptionsFab(): boolean {
+    return !this.navSheet.showNavSheet;
+  }
+
+  showTrip(trip: TripSummary): void {
+    // the server repeats the last trip whenever this device reconnects.
+    if (localStorage.getItem(DISMISSED_TRIP_KEY) !== String(trip.id)) {
+      this.completedTrip = trip;
+    }
+  }
+
+  dismissTrip(): void {
+    if (this.completedTrip) {
+      localStorage.setItem(DISMISSED_TRIP_KEY, String(this.completedTrip.id));
+      this.completedTrip = undefined;
+    }
   }
 }

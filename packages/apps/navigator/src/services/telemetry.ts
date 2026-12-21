@@ -50,6 +50,8 @@ export class TelemetryService {
                 session.bindingStale = false;
               }
               this.controls.minutesUntilRest = gameState.minutesUntilRest;
+              this.controls.fuel = gameState.fuel;
+              this.controls.bank = gameState.bank;
               if (session.map === 'usa') {
                 this.controls.limit = gameState.speedLimit.mph;
                 this.controls.speed = Math.round(speedAbs * 2.236936);
@@ -71,6 +73,9 @@ export class TelemetryService {
             break;
           case 'segmentComplete':
             runInAction(() => (route.segmentComplete = event.data));
+            break;
+          case 'tripComplete':
+            this.controls.showTrip(event.data);
             break;
           case 'themeModeUpdate':
             runInAction(() => (session.themeMode = event.data));

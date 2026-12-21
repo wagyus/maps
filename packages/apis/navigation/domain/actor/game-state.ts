@@ -24,6 +24,9 @@ export function toGameState(telemetry: TruckSimTelemetry): GameState {
     z: pos.Y,
   });
 
+  const { fuel } = truck;
+  const { bank } = telemetry;
+
   return {
     paused: telemetry.game.paused,
     t: Math.floor(telemetry.game.timestamp.value / 1000),
@@ -43,6 +46,14 @@ export function toGameState(telemetry: TruckSimTelemetry): GameState {
       telemetry.navigation.nextRestStop != null
         ? Math.round(telemetry.navigation.nextRestStop / 60_000)
         : undefined,
+    fuel:
+      fuel && fuel.capacity > 0
+        ? { level: fuel.value / fuel.capacity, rangeKm: fuel.range }
+        : undefined,
+    bank: bank && {
+      balance: bank.balance,
+      minutesOld: Math.floor(bank.ageMs / 60_000),
+    },
     scale: telemetry.game.scale,
   };
 }

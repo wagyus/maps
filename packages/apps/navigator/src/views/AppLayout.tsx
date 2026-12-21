@@ -6,12 +6,14 @@ import { observer } from 'mobx-react-lite';
 import type { ReactElement } from 'react';
 import type { MapRef } from 'react-map-gl/maplibre';
 import { SpriteProvider } from '../components/SpriteProvider';
+import { toBannerLines } from '../components/text';
 import { useNavSheetStore } from '../stores/hooks/use-nav-sheet';
 import { useRouteStore } from '../stores/hooks/use-route';
 import { Controls } from './Controls';
 import { NavSheet } from './NavSheet';
 import { RouteStack } from './RouteStack';
 import { SlippyMap } from './SlippyMap';
+import { TripScore } from './TripScore';
 import { WaitingForTelemetry } from './WaitingForTelemetry';
 
 const maxPortraitSheetCssHeight = '40vh';
@@ -135,6 +137,7 @@ export const AppLayout = observer(
             </NavSheetContainer>
           </Grid>
         </Grid>
+        <TripScore />
         <WaitingForTelemetry />
       </SpriteProvider>
     );
@@ -158,10 +161,11 @@ const HudStackGridItem = observer(
       }
       const direction = routeStore.activeRouteDirection;
       const { banner, roundaboutExitNumber } = direction ?? {};
+      const { exit, name, toward } = banner ? toBannerLines(banner) : {};
       return (
         14 +
-        (banner?.icon != null ? 8 : banner?.text != null ? 4 : 0) +
-        (banner?.toward != null ? 3 : 0) +
+        (banner?.icon != null ? 8 : (exit ?? name) != null ? 4 : 0) +
+        (toward != null ? 3 : 0) +
         (roundaboutExitNumber != null ? 5 : 0)
       );
     });

@@ -16,6 +16,7 @@ import { RootStoreProvider } from '../../stores/context';
 import { ControlsStoreImpl } from '../../stores/controls';
 import { MapPaddingStoreImpl } from '../../stores/map-padding';
 import { NavSheetStoreImpl } from '../../stores/nav-sheet';
+import { OptionsStoreImpl } from '../../stores/options';
 import { RootStore } from '../../stores/root-store';
 import { RouteStoreImpl } from '../../stores/route';
 import { SessionStoreImpl } from '../../stores/session';
@@ -137,6 +138,7 @@ export function renderWithApp(
     controls,
     uiEnv,
     mapPadding,
+    options: new OptionsStoreImpl(),
   });
   const services: AppServices = {
     controller: serviceOverrides?.controller ?? defaultFakeController(),

@@ -36,6 +36,8 @@ function makeFakeActor() {
     gameContext: undefined,
     routeEventEmitter: new EventEmitter(),
     jobEventEmitter: new EventEmitter(),
+    tripEventEmitter: new EventEmitter(),
+    readCompletedTrip: () => undefined,
     mapEventEmitter: new EventEmitter(),
     trailerEventEmitter: new EventEmitter(),
     themeModeEventEmitter: new EventEmitter(),

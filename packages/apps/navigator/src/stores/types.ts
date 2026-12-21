@@ -1,4 +1,5 @@
 import type {
+  GameState,
   Route,
   RouteIndex,
   RouteStep,
@@ -7,6 +8,7 @@ import type {
   SearchResultWithRelativeTruckInfo,
   SegmentInfo,
   StepManeuver,
+  TripSummary,
 } from '@truckermudgeon/navigation/types';
 import type { BearingMode, CameraMode } from './camera';
 import type { NavPageKey } from './nav-sheet';
@@ -18,12 +20,32 @@ export interface ControlsStore {
   speed: number;
   /** In-game minutes until the driver has to sleep. Negative when overdue. */
   minutesUntilRest: number | undefined;
+  fuel: GameState['fuel'];
+  bank: GameState['bank'];
+  /** The last delivered job, until it's dismissed. */
+  completedTrip: TripSummary | undefined;
   /** How long the driver can drive between sleeps, in in-game minutes. */
   readonly maxDrivingMinutes: number;
   readonly units: 'imperial' | 'metric';
   readonly showRecenterFab: boolean;
   readonly showRouteFab: boolean;
   readonly showSearchFab: boolean;
+  readonly showOptionsFab: boolean;
+  showTrip(trip: TripSummary): void;
+  dismissTrip(): void;
+}
+
+/** Which extras are shown. Remembered by each device. */
+export interface Options {
+  restTimer: boolean;
+  fuelGauge: boolean;
+  bankBalance: boolean;
+  tripScore: boolean;
+}
+
+export interface OptionsStore {
+  readonly options: Readonly<Options>;
+  setOption(option: keyof Options, isEnabled: boolean): void;
 }
 
 export interface Breakpoints {

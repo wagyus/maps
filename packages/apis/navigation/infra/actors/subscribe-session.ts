@@ -10,6 +10,7 @@ import type {
   RouteIndex,
   SegmentInfo,
   TrailerState,
+  TripSummary,
 } from '../../types';
 
 export function subscribeSession(
@@ -87,6 +88,12 @@ export function subscribeSession(
     wake = null;
   };
 
+  const onTripComplete = (data: TripSummary) => {
+    sparseEventQueue.push({ type: 'tripComplete', data });
+    wake?.();
+    wake = null;
+  };
+
   const onThemeModeUpdate = (data: 'light' | 'dark') => {
     sparseEventQueue.push({ type: 'themeModeUpdate', data });
     wake?.();
@@ -114,6 +121,7 @@ export function subscribeSession(
     actor.jobEventEmitter.off('update', onJobUpdate);
     actor.mapEventEmitter.off('update', onMapUpdate);
     actor.trailerEventEmitter.off('update', onTrailerUpdate);
+    actor.tripEventEmitter.off('complete', onTripComplete);
     actor.themeModeEventEmitter.off('update', onThemeModeUpdate);
     signal?.removeEventListener('abort', onAbort);
     offLatest();
@@ -126,6 +134,7 @@ export function subscribeSession(
     actor.jobEventEmitter.on('update', onJobUpdate);
     actor.mapEventEmitter.on('update', onMapUpdate);
     actor.trailerEventEmitter.on('update', onTrailerUpdate);
+    actor.tripEventEmitter.on('complete', onTripComplete);
     actor.themeModeEventEmitter.on('update', onThemeModeUpdate);
 
     // eagerly queue up certain states, so clients connecting mid-session see
@@ -143,6 +152,12 @@ export function subscribeSession(
     });
     if (actor.gameContext != null) {
       sparseEventQueue.push({ type: 'mapUpdate', data: actor.gameContext.map });
+    }
+
+    // clients ignore trips that they already showed.
+    const completedTrip = actor.readCompletedTrip();
+    if (completedTrip) {
+      sparseEventQueue.push({ type: 'tripComplete', data: completedTrip });
     }
 
     const rwl = actor.readActiveRoute();
