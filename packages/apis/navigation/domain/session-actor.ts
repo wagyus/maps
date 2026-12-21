@@ -16,6 +16,8 @@ import { detectThemeModeEvents } from './actor/detect-theme-mode-events';
 import type { TrailerEventEmitter } from './actor/detect-trailer-events';
 import { detectTrailerEvents } from './actor/detect-trailer-events';
 import type { RouteWithLookup, RoutingService } from './actor/generate-routes';
+import { generateRoutes } from './actor/generate-routes';
+import { routeToJob } from './actor/route-to-job';
 import type { DomainEventSink } from './events';
 import type { GameContext } from './game-context';
 import type { GraphAndMapData, GraphMappedData } from './lookup-data';
@@ -143,6 +145,31 @@ export class SessionActorImpl implements SessionActor {
     this.mapEventEmitter.on('update', () => {
       this.setActiveRoute(undefined);
       this.unpauseRouteEvents();
+    });
+
+    routeToJob({
+      telemetryEventEmitter,
+      readJobState: this.readJobState,
+      readActiveRoute: this.readActiveRoute,
+      setActiveRoute: this.setActiveRoute,
+      generateRoute: async (toNodeUid, telemetry) => {
+        const map = telemetry.game.game.name === 'ats' ? 'usa' : 'europe';
+        const [route] = await generateRoutes(toNodeUid, ['fastest'], {
+          graphAndMapData: getGraphAndMapData({ map }),
+          routing,
+          truck: telemetry.truck,
+          domainEventSink: this.events,
+        });
+        return route;
+      },
+      onError: err =>
+        this.events.publish({
+          type: 'error',
+          code: this.code,
+          message:
+            err instanceof Error ? err.message : 'could not route to job',
+          data: err,
+        }),
     });
   }
 
