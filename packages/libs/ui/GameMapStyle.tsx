@@ -291,8 +291,10 @@ export const GameMapStyle = (props: GameMapStyleProps) => {
             'interpolate',
             ['exponential', 1.5],
             ['zoom'],
-            10,
-            1,
+            8,
+            0.6,
+            12,
+            1.2,
             14,
             2,
             16,
@@ -324,8 +326,10 @@ export const GameMapStyle = (props: GameMapStyleProps) => {
             'interpolate',
             ['exponential', 1.5],
             ['zoom'],
-            10,
-            1,
+            8,
+            0.6,
+            12,
+            1.2,
             14,
             2,
             16,
@@ -1187,19 +1191,19 @@ const roadLineWidth: DataDrivenPropertyValueSpecification<number> = [
 type RoadColors = Record<RoadType, [string, string]>;
 const roadColors: Record<Mode, RoadColors> = {
   light: {
-    freeway: ['#fde293', '#f8c248'],
-    divided: ['#ffffff', '#dddddd'],
-    no_vehicles: ['#aaaaaa', '#888888'],
-    local: ['#f1f3f4', '#dddddd'],
+    freeway: ['#fde293', '#e8b13a'],
+    divided: ['#ffffff', '#c4c8ce'],
+    no_vehicles: ['#c4c8ce', '#a5aab2'],
+    local: ['#ffffff', '#c4c8ce'],
     train: ['#ff0000', '#f8c248'],
     tram: ['#00ff00', '#f8c248'],
     unknown: ['#f0f', '#f0f'],
   },
   dark: {
-    freeway: ['#95813e', '#372f21'],
-    divided: ['#3c4043', '#4c5043'],
-    no_vehicles: ['#606166', '#888888'],
-    local: ['#606166', '#333'],
+    freeway: ['#9c8440', '#5a4a22'],
+    divided: ['#4d525a', '#2a2d31'],
+    no_vehicles: ['#3a3e44', '#2a2d31'],
+    local: ['#464b52', '#2a2d31'],
     train: ['#ff0000', '#f8c248'],
     tram: ['#00ff00', '#f8c248'],
     unknown: ['#f0f', '#f0f'],
@@ -1208,10 +1212,10 @@ const roadColors: Record<Mode, RoadColors> = {
 
 const mapColors: Record<Mode, Record<MapAreaColor, string>> = {
   light: {
-    [0]: 'hsl(200, 8%, 92%)', // road
-    [1]: 'hsl(38, 59%, 76%)', // light
-    [2]: 'hsl(38, 64%, 58%)', // dark
-    [3]: 'hsl(92, 31%, 70%)', // green
+    [0]: '#ffffff', // road
+    [1]: 'hsl(38, 45%, 84%)', // light
+    [2]: 'hsl(38, 50%, 72%)', // dark
+    [3]: 'hsl(110, 40%, 82%)', // green
     // nav colors come directly from map_data.sii
     [4]: 'hsl(0, 100%, 30%)', // nav-red
     [5]: 'hsl(107, 51%, 43%)', // nav-green
@@ -1220,7 +1224,7 @@ const mapColors: Record<Mode, Record<MapAreaColor, string>> = {
     [8]: 'hsl(267,46% ,45%)', // nav-purple
   },
   dark: {
-    [0]: 'hsl(200, 2%, 36%)', // road
+    [0]: '#464b52', // road
     [1]: 'hsl(38, 25%, 35%)', // light
     [2]: 'hsl(38, 25%, 25%)', // dark
     [3]: 'hsl(143, 20%, 25%)', // green
