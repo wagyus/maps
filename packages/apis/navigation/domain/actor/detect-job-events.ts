@@ -24,22 +24,34 @@ export function detectJobEvents(opts: {
   jobEventEmitter: JobEventEmitter;
 } {
   const { telemetryEventEmitter, getJobMappedData } = opts;
-  const atsJobMappedData = getJobMappedData({ map: 'usa' });
-  const ets2JobMappedData = getJobMappedData({ map: 'europe' });
   const jobEventEmitter: JobEventEmitter = new EventEmitter();
 
   let jobState: JobState | undefined;
   const readJobState = () => jobState;
-  const atsCompaniesByKey = new Map<string, CompanyItem>(
-    atsJobMappedData.companies
-      .values()
-      .map(c => [`${c.token}.${c.cityToken}`, c]),
-  );
-  const ets2CompaniesByKey = new Map<string, CompanyItem>(
-    ets2JobMappedData.companies
-      .values()
-      .map(c => [`${c.token}.${c.cityToken}`, c]),
-  );
+  // Read per game, on demand: data may only be available for one of them.
+  const jobDataByMap = new Map<
+    GameContext['map'],
+    {
+      jobMappedData: ReturnType<typeof getJobMappedData>;
+      companiesByKey: ReadonlyMap<string, CompanyItem>;
+    }
+  >();
+  const getJobData = (map: GameContext['map']) => {
+    let jobData = jobDataByMap.get(map);
+    if (!jobData) {
+      const jobMappedData = getJobMappedData({ map });
+      jobData = {
+        jobMappedData,
+        companiesByKey: new Map<string, CompanyItem>(
+          jobMappedData.companies
+            .values()
+            .map(c => [`${c.token}.${c.cityToken}`, c]),
+        ),
+      };
+      jobDataByMap.set(map, jobData);
+    }
+    return jobData;
+  };
 
   telemetryEventEmitter.on('telemetry', function detectJobEvents(telemetry) {
     const curDestKey = toKey(jobState?.destination);
@@ -48,10 +60,9 @@ export function detectJobEvents(opts: {
       return;
     }
 
-    const companiesByKey =
-      telemetry.game.game.name === 'ats'
-        ? atsCompaniesByKey
-        : ets2CompaniesByKey;
+    const { jobMappedData, companiesByKey } = getJobData(
+      telemetry.game.game.name === 'ats' ? 'usa' : 'europe',
+    );
 
     if (newDestKey == null) {
       jobState = undefined;
@@ -61,11 +72,6 @@ export function detectJobEvents(opts: {
       // ignore for now.
       jobState = undefined;
     } else {
-      const jobMappedData =
-        telemetry.game.game.name === 'ats'
-          ? atsJobMappedData
-          : ets2JobMappedData;
-
       const company = assertExists(
         companiesByKey.get(newDestKey),
         `unknown company key ${newDestKey}`,

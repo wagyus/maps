@@ -3,6 +3,7 @@ import { CacheableMemory } from 'cacheable';
 import Tinypool from 'tinypool';
 import type { RoutingService } from '../../domain/actor/generate-routes';
 import type { GameContext } from '../../domain/game-context';
+import { lazy } from '../../domain/lazy';
 import type { LookupService } from '../../domain/lookup-data';
 import type { MetricsService } from '../metrics/service';
 import type { Options } from '../workers/find-route-worker';
@@ -38,26 +39,28 @@ export function createRoutingService(
   lookups: LookupService,
   metrics: MetricsService['worker'],
 ): RoutingService {
-  const [atsPool, ets2Pool] = (['usa', 'europe'] as const).map(game => {
-    const lookupData = lookups.getData({ map: game });
-    const routeContext: Context = {
-      nodeLUT: lookupData.graphAndMapData.tsMapData.nodes,
-      graph: lookupData.graphAndMapData.graphData.graph,
-      enabledDlcGuards: lookupData.allDlcGuards,
-      map: game,
-    };
+  const [atsPool, ets2Pool] = (['usa', 'europe'] as const).map(game =>
+    lazy(() => {
+      const lookupData = lookups.getData({ map: game });
+      const routeContext: Context = {
+        nodeLUT: lookupData.graphAndMapData.tsMapData.nodes,
+        graph: lookupData.graphAndMapData.graphData.graph,
+        enabledDlcGuards: lookupData.allDlcGuards,
+        map: game,
+      };
 
-    return new Tinypool({
-      maxThreads: 4,
-      filename: new URL(
-        '../workers/find-route-worker-wrapper.js',
-        import.meta.url,
-      ).href,
-      workerData: {
-        routeContext,
-      },
-    });
-  });
+      return new Tinypool({
+        maxThreads: 4,
+        filename: new URL(
+          '../workers/find-route-worker-wrapper.js',
+          import.meta.url,
+        ).href,
+        workerData: {
+          routeContext,
+        },
+      });
+    }),
+  );
 
   const router = async (opts: RouteOptions): Promise<Route> => {
     const start = Date.now();
@@ -65,7 +68,7 @@ export function createRoutingService(
     try {
       metrics.workerCalls.inc(meta);
       const pool = opts.gameContext.map === 'usa' ? atsPool : ets2Pool;
-      return (await pool.run(opts)) as Route;
+      return (await pool().run(opts)) as Route;
     } finally {
       metrics.workerDuration.observe(meta, Date.now() - start);
     }

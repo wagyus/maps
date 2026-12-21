@@ -1,3 +1,4 @@
+import { assertExists } from '@truckermudgeon/base/assert';
 import path from 'node:path';
 import url from 'node:url';
 import { loadLookupData } from '../../../infra/lookups/loader';
@@ -10,7 +11,7 @@ export class TestLookupService implements LookupService {
     const __filename = url.fileURLToPath(import.meta.url);
     const __dirname = path.dirname(__filename);
     const outDir = path.join(__dirname, '../../../../../../out');
-    this.lookupData = loadLookupData(outDir, map);
+    this.lookupData = assertExists(loadLookupData(outDir, map));
   }
 
   getData(): LookupData {

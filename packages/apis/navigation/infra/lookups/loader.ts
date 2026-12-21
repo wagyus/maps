@@ -5,16 +5,23 @@ import {
   toAtsDlcGuards,
   toEts2DlcGuards,
 } from '@truckermudgeon/map/constants';
+import fs from 'node:fs';
 import path from 'node:path';
 import type { LookupData } from '../../domain/lookup-data';
 import { readGraphAndMapData } from './graph-and-map';
 import { readAndProcessSearchData } from './search';
 
+/** Returns undefined if there is no data for `map` in `dataDir`. */
 export function loadLookupData(
   dataDir: string,
   map: 'usa' | 'europe',
-): LookupData {
-  const source = fromZip(path.join(dataDir, `${map}-navigation.zip`));
+): LookupData | undefined {
+  const zipPath = path.join(dataDir, `${map}-navigation.zip`);
+  if (!fs.existsSync(zipPath)) {
+    console.warn(`no ${map} map data: ${zipPath} not found`);
+    return undefined;
+  }
+  const source = fromZip(zipPath);
   const graphAndMapData = readGraphAndMapData(source, map);
   const searchData = readAndProcessSearchData(source, graphAndMapData);
   return {

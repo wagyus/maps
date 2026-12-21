@@ -36,6 +36,7 @@ import type {
   TruckSimTelemetry,
 } from '../../types';
 import type { GameContext } from '../game-context';
+import { lazy } from '../lazy';
 import type { ProcessedSearchData, SearchIndices } from '../lookup-data';
 import type { RouteWithLookup } from './generate-routes';
 
@@ -255,59 +256,35 @@ export class SearchServiceImpl implements SearchService {
       }>;
     },
   ) {
-    const atsSearchData = this.getLookup({ map: 'usa' }).processedSearchData
-      .searchData;
-    const ets2SearchData = this.getLookup({
-      map: 'europe',
-    }).processedSearchData.searchData;
-    SearchServiceImpl.validateSearchResults(atsSearchData);
-    SearchServiceImpl.validateSearchResults(ets2SearchData);
-
-    const atsFuse = new Fuse<SearchResult>(
-      atsSearchData.map(s => ({
-        ...s,
-        tags: s.tags.concat(s.description ? [s.description] : []),
-      })),
-      {
-        distance: 0,
-        threshold: 0.2,
-        findAllMatches: true,
-        ignoreLocation: true, // so that 'san francisco' can be searched for without quotes
-        ignoreDiacritics: true,
-        sortFn: sortSearchResults,
-        keys: [
-          { name: 'label', weight: 3 },
-          { name: 'city.name', weight: 2 },
-          { name: 'stateName', weight: 1.5 },
-          'stateCode',
-          'tags',
-        ],
-      },
-    );
-    const ets2Fuse = new Fuse<SearchResult>(
-      ets2SearchData.map(s => ({
-        ...s,
-        tags: s.tags.concat(s.description ? [s.description] : []),
-      })),
-      {
-        distance: 0,
-        threshold: 0.2,
-        findAllMatches: true,
-        ignoreLocation: true, // so that 'san francisco' can be searched for without quotes
-        ignoreDiacritics: true,
-        sortFn: sortSearchResults,
-        keys: [
-          { name: 'label', weight: 3 },
-          { name: 'city.name', weight: 2 },
-          { name: 'stateName', weight: 1.5 },
-          'stateCode',
-          'tags',
-        ],
-      },
-    );
-
+    const createFuse = (map: GameContext['map']) => {
+      const { searchData } = this.getLookup({ map }).processedSearchData;
+      SearchServiceImpl.validateSearchResults(searchData);
+      return new Fuse<SearchResult>(
+        searchData.map(s => ({
+          ...s,
+          tags: s.tags.concat(s.description ? [s.description] : []),
+        })),
+        {
+          distance: 0,
+          threshold: 0.2,
+          findAllMatches: true,
+          ignoreLocation: true, // so that 'san francisco' can be searched for without quotes
+          ignoreDiacritics: true,
+          sortFn: sortSearchResults,
+          keys: [
+            { name: 'label', weight: 3 },
+            { name: 'city.name', weight: 2 },
+            { name: 'stateName', weight: 1.5 },
+            'stateCode',
+            'tags',
+          ],
+        },
+      );
+    };
+    const atsFuse = lazy(() => createFuse('usa'));
+    const ets2Fuse = lazy(() => createFuse('europe'));
     this.fuse = (gameContext: GameContext) =>
-      gameContext.map === 'usa' ? atsFuse : ets2Fuse;
+      gameContext.map === 'usa' ? atsFuse() : ets2Fuse();
   }
 
   private static validateSearchResults(searchResults: SearchResult[]) {
