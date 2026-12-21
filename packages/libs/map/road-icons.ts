@@ -3,7 +3,20 @@ import type { Position } from '@truckermudgeon/base/geom';
 import { distance, toSplinePoints } from '@truckermudgeon/base/geom';
 import TinyQueue from 'tinyqueue';
 import { calculateLaneInfo } from './prefabs';
+import type { RoadAxis } from './road-axes';
 import type { Node, Prefab, PrefabDescription, Road } from './types';
+
+export type RoadHeading = 'North' | 'South' | 'East' | 'West';
+
+export interface NumberedRoad {
+  /** The name of the road's shield icon, e.g., "is5". */
+  icon: string;
+  /**
+   * The signed direction of travel from the road's start node to its end node,
+   * if it's clear.
+   */
+  heading?: RoadHeading;
+}
 
 interface BBox {
   minX: number;
@@ -16,17 +29,19 @@ interface BBox {
 const shieldRadius = 25;
 /** How far to follow a road from a shield, in game meters. */
 const maxFollowDistance = 12_000;
+/** How far to look along a road, both ways, to tell its heading. */
+const headingDistance = 3000;
 /** Roads that bend more than this at a prefab don't continue through it. */
 const maxStraightAngle = (35 * Math.PI) / 180;
 
 /**
- * Returns the shield icons (e.g. "is5") of numbered roads, by road uid.
+ * Returns the shield icons and headings of numbered roads, by road uid.
  *
  * Shields are only placed on some of the road items that make up a road, so
  * they're followed in both directions, straight through any junctions. Where
  * numbered roads overlap, the closest shield is used.
  */
-export function calculateRoadIcons(
+export function calculateNumberedRoads(
   tsMapData: {
     nodes: ReadonlyMap<bigint, Node>;
     roads: ReadonlyMap<bigint, Road>;
@@ -34,9 +49,10 @@ export function calculateRoadIcons(
     prefabDescriptions: ReadonlyMap<string, PrefabDescription>;
   },
   shields: Iterable<{ x: number; y: number; icon: string }>,
+  axes: ReadonlyMap<string, RoadAxis>,
   /** Returns the roads whose bounding boxes overlap the given one. */
   searchRoads: (bbox: BBox) => Road[],
-): Map<bigint, string> {
+): Map<bigint, NumberedRoad> {
   const { nodes, roads } = tsMapData;
 
   const distanceToRoad = (road: Road, point: Position) => {
@@ -85,6 +101,12 @@ export function calculateRoadIcons(
   }
   const continuations = calculateContinuations(tsMapData);
 
+  /** Returns the roads straight ahead of a node, and their nearest node. */
+  const getRoadsAt = (nodeUid: bigint) =>
+    [nodeUid, ...(continuations.get(nodeUid) ?? [])].flatMap(uid =>
+      (roadsByNode.get(uid) ?? []).map(road => ({ road, nodeUid: uid })),
+    );
+
   const icons = new Map<bigint, string>();
   let next;
   while ((next = queue.pop())) {
@@ -94,17 +116,78 @@ export function calculateRoadIcons(
     }
     icons.set(road.uid, icon);
     for (const nodeUid of [road.startNodeUid, road.endNodeUid]) {
-      for (const uid of [nodeUid, ...(continuations.get(nodeUid) ?? [])]) {
-        for (const nextRoad of roadsByNode.get(uid) ?? []) {
-          const nextDistance = distance + nextRoad.length;
-          if (!icons.has(nextRoad.uid) && nextDistance <= maxFollowDistance) {
-            queue.push({ road: nextRoad, icon, distance: nextDistance });
-          }
+      for (const { road: nextRoad } of getRoadsAt(nodeUid)) {
+        const nextDistance = distance + nextRoad.length;
+        if (!icons.has(nextRoad.uid) && nextDistance <= maxFollowDistance) {
+          queue.push({ road: nextRoad, icon, distance: nextDistance });
         }
       }
     }
   }
-  return icons;
+
+  /** Follows a numbered road past one of its nodes. */
+  const follow = (road: Road, nodeUid: bigint): Node => {
+    const icon = icons.get(road.uid);
+    const seen = new Set([road.uid]);
+    let distance = 0;
+    while (distance < headingDistance) {
+      const next = getRoadsAt(nodeUid).find(
+        r => !seen.has(r.road.uid) && icons.get(r.road.uid) === icon,
+      );
+      if (!next) {
+        break;
+      }
+      seen.add(next.road.uid);
+      distance += next.road.length;
+      nodeUid =
+        next.road.startNodeUid === next.nodeUid
+          ? next.road.endNodeUid
+          : next.road.startNodeUid;
+    }
+    return assertExists(nodes.get(nodeUid));
+  };
+
+  return new Map(
+    icons.entries().map(([uid, icon]) => {
+      const axis = axes.get(icon);
+      const road = assertExists(roads.get(uid));
+      const heading =
+        axis &&
+        toHeading(
+          follow(road, road.startNodeUid),
+          follow(road, road.endNodeUid),
+          axis,
+        );
+      return [uid, { icon, heading }];
+    }),
+  );
+}
+
+/** Returns undefined if traveling mostly across the axis. */
+function toHeading(
+  start: { x: number; y: number },
+  end: { x: number; y: number },
+  axis: RoadAxis,
+): RoadHeading | undefined {
+  const [dx, dy] = [end.x - start.x, end.y - start.y];
+  // game coordinates increase toward the south and east.
+  const along = axis === 'north-south' ? dy : dx;
+  if (Math.abs(along) <= 0.25 * Math.hypot(dx, dy)) {
+    return undefined;
+  }
+  return axis === 'north-south'
+    ? along > 0
+      ? 'South'
+      : 'North'
+    : along > 0
+      ? 'East'
+      : 'West';
+}
+
+export function toOppositeHeading(heading: RoadHeading): RoadHeading {
+  return (
+    { North: 'South', South: 'North', East: 'West', West: 'East' } as const
+  )[heading];
 }
 
 /** Returns the prefab nodes that are straight ahead of each other. */

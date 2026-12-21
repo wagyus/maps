@@ -23,6 +23,8 @@ import {
   fromAtsCoordsToWgs84,
   fromEts2CoordsToWgs84,
 } from '@truckermudgeon/map/projections';
+import type { NumberedRoad } from '@truckermudgeon/map/road-icons';
+import { toOppositeHeading } from '@truckermudgeon/map/road-icons';
 import type {
   CompanyItem,
   Ferry,
@@ -63,8 +65,7 @@ type StepManeuver = NonTerminalStepManeuver;
 type RouteStep = Omit<_RouteStepPolyline, 'geometry'> & {
   geometry: Position[];
   /** The first numbered road traveled along in this step, if any. */
-  numberedRoad?: {
-    icon: string;
+  numberedRoad?: NumberedRoad & {
     /** The distance from the start of this step to the road. */
     distanceMeters: number;
   };
@@ -105,7 +106,7 @@ export class RouteStepBuilder {
     private readonly tsMapData: RouteStepMappedData,
     private readonly signRTree: GraphAndMapData['signRTree'],
     private readonly roundaboutData: RoundaboutData,
-    private readonly roadIcons: GraphAndMapData['roadIcons'],
+    private readonly numberedRoads: GraphAndMapData['numberedRoads'],
   ) {
     this.ferriesByUid = new Map(
       this.tsMapData.ferries
@@ -286,7 +287,7 @@ export class RouteStepBuilder {
     target.geometry.push(...source.geometry.slice(1));
     if (!target.numberedRoad && source.numberedRoad) {
       target.numberedRoad = {
-        icon: source.numberedRoad.icon,
+        ...source.numberedRoad,
         distanceMeters:
           target.distanceMeters + source.numberedRoad.distanceMeters,
       };
@@ -452,10 +453,11 @@ export class RouteStepBuilder {
         throw new UnreachableError(item);
     }
 
-    const icon =
-      item.type === ItemType.Road ? this.roadIcons.get(item.uid) : undefined;
     return {
-      numberedRoad: icon ? { icon, distanceMeters: 0 } : undefined,
+      numberedRoad:
+        item.type === ItemType.Road
+          ? this.toNumberedRoad(item, startNode)
+          : undefined,
       distanceMeters: cost.distance,
       duration: cost.duration,
       geometry,
@@ -463,6 +465,25 @@ export class RouteStepBuilder {
       arrowPoints,
       nodesTraveled: 1,
       trafficIcons,
+    };
+  }
+
+  private toNumberedRoad(
+    road: Road,
+    startNode: Node,
+  ): RouteStep['numberedRoad'] {
+    const numberedRoad = this.numberedRoads.get(road.uid);
+    if (!numberedRoad) {
+      return undefined;
+    }
+    const { icon, heading } = numberedRoad;
+    return {
+      icon,
+      heading:
+        heading && startNode.uid !== road.startNodeUid
+          ? toOppositeHeading(heading)
+          : heading,
+      distanceMeters: 0,
     };
   }
 
@@ -542,10 +563,14 @@ export function addNumberedRoads(
       if (road && distance + road.distanceMeters <= maxNumberedRoadDistance) {
         const text = maneuver.banner?.text;
         // a street that leads to a numbered road isn't that numbered road.
-        if (j === i || !text || text.startsWith('Exit ')) {
+        const isExit = text?.startsWith('Exit ');
+        if (j === i || !text || isExit) {
+          const name = [toRoadName(road.icon), road.heading]
+            .filter(s => s != null)
+            .join(' ');
           maneuver.banner = {
             icon: road.icon,
-            text: text ?? toRoadName(road.icon),
+            text: isExit && name ? `${text} to ${name}` : (text ?? name),
           };
         }
         break;

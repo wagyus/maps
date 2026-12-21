@@ -21,7 +21,8 @@ import {
   fromAtsCoordsToWgs84,
   fromEts2CoordsToWgs84,
 } from '@truckermudgeon/map/projections';
-import { calculateRoadIcons } from '@truckermudgeon/map/road-icons';
+import { calculateRoadAxes } from '@truckermudgeon/map/road-axes';
+import { calculateNumberedRoads } from '@truckermudgeon/map/road-icons';
 import type {
   CompanyItem,
   Node,
@@ -491,17 +492,24 @@ export function readGraphAndMapData(
       })),
   );
 
-  console.log('calculating road icons...');
-  const roadIcons = calculateRoadIcons(
+  console.log('calculating numbered roads...');
+  const shields = poiRTree
+    .all()
+    .map(({ x, y, poi }) => ({ x, y, icon: poi.icon }));
+  const numberedRoads = calculateNumberedRoads(
     tsMapData,
-    poiRTree.all().map(({ x, y, poi }) => ({ x, y, icon: poi.icon })),
+    shields,
+    calculateRoadAxes(
+      new Set(shields.map(s => s.icon)),
+      tsMapData.signs.values(),
+    ),
     bbox =>
       roadAndPrefabRTree
         .search(bbox)
         .map(({ item }) => item)
         .filter(item => item.type === ItemType.Road),
   );
-  console.log(roadIcons.size, 'roads with icons');
+  console.log(numberedRoads.size, 'numbered roads');
 
   return {
     tsMapData,
@@ -513,6 +521,6 @@ export function readGraphAndMapData(
     signRTree,
     roadAndPrefabRTree,
     poiRTree,
-    roadIcons,
+    numberedRoads,
   };
 }

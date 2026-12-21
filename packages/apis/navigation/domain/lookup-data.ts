@@ -4,6 +4,7 @@ import type { Position } from '@truckermudgeon/base/geom';
 import type { MapDataKeys, MappedDataForKeys } from '@truckermudgeon/io';
 import type { AtsDlcGuard, Ets2DlcGuard } from '@truckermudgeon/map/constants';
 import type { PointRBush } from '@truckermudgeon/map/point-rbush';
+import type { NumberedRoad } from '@truckermudgeon/map/road-icons';
 import type {
   CompanyItem,
   Country,
@@ -66,8 +67,8 @@ export interface GraphAndMapData<T = unknown> {
     lngLat: [number, number];
     poi: Poi & { type: 'road' };
   }>;
-  /** Shield icons (e.g. "is5") of numbered roads, by road uid. */
-  roadIcons: ReadonlyMap<bigint, string>;
+  /** Numbered roads, like highways, by road uid. */
+  numberedRoads: ReadonlyMap<bigint, NumberedRoad>;
 }
 
 export const graphMapDataKeys = [

@@ -101,7 +101,7 @@ export async function generateRouteFromKeys(
       tsMapData,
       signRTree,
       roundaboutData,
-      roadIcons,
+      numberedRoads,
     },
     routing,
   } = context;
@@ -187,7 +187,7 @@ export async function generateRouteFromKeys(
         signRTree,
         graphData,
         roundaboutData,
-        roadIcons,
+        numberedRoads,
       ),
     );
   return combineRoutes(routes);
@@ -537,7 +537,7 @@ export async function generateRoutes(
 ): Promise<RouteWithLookup[]> {
   Preconditions.checkArgument(modes.length > 0, 'modes cannot be empty');
   const { graphAndMapData, routing, truck, domainEventSink } = context;
-  const { signRTree, graphData, tsMapData, roundaboutData, roadIcons } =
+  const { signRTree, graphData, tsMapData, roundaboutData, numberedRoads } =
     graphAndMapData;
   const gameContext: GameContext = { map: tsMapData.map };
 
@@ -592,7 +592,7 @@ export async function generateRoutes(
                 signRTree,
                 graphData,
                 roundaboutData,
-                roadIcons,
+                numberedRoads,
               );
             } else {
               console.log('retry failed');
@@ -609,7 +609,7 @@ export async function generateRoutes(
           signRTree,
           graphData,
           roundaboutData,
-          roadIcons,
+          numberedRoads,
         );
       }),
     )
@@ -633,14 +633,14 @@ function toRouteWithLookup(
   signRTree: GraphAndMapData['signRTree'],
   graphData: GraphAndMapData['graphData'],
   roundaboutData: RoundaboutData,
-  roadIcons: GraphAndMapData['roadIcons'],
+  numberedRoads: GraphAndMapData['numberedRoads'],
 ): RouteWithLookup {
   const steps = calculateSteps(
     route.route,
     tsMapData,
     signRTree,
     roundaboutData,
-    roadIcons,
+    numberedRoads,
   );
   const lastNodeUid = route.route.at(-1)!.nodeUid;
   const { x, y } = assertExists(tsMapData.nodes.get(lastNodeUid));

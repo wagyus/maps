@@ -27,7 +27,7 @@ export function calculateSteps(
   context: GuidanceMappedData,
   signRTree: GraphAndMapData['signRTree'],
   roundaboutData: GraphAndMapData['roundaboutData'],
-  roadIcons: GraphAndMapData['roadIcons'],
+  numberedRoads: GraphAndMapData['numberedRoads'],
 ): RouteStep[] {
   Preconditions.checkArgument(
     neighbors.length > 0,
@@ -46,7 +46,7 @@ export function calculateSteps(
     context,
     signRTree,
     roundaboutData,
-    roadIcons,
+    numberedRoads,
   );
 
   for (let i = 1; i < neighbors.length; i++) {

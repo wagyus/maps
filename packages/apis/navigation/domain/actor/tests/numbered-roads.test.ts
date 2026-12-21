@@ -1,3 +1,4 @@
+import type { RoadHeading } from '@truckermudgeon/map/road-icons';
 import { describe, expect, it } from 'vitest';
 import { BranchType } from '../../../constants';
 import type { NonTerminalStepManeuver } from '../../../types';
@@ -6,7 +7,7 @@ import { addNumberedRoads } from '../route-step-builder';
 const step = (
   direction: BranchType,
   distanceMeters: number,
-  road?: [icon: string, distanceMeters: number],
+  road?: [icon: string, distanceMeters: number, heading?: RoadHeading],
   text?: string,
 ) => ({
   maneuver: {
@@ -15,7 +16,11 @@ const step = (
     banner: text ? { text } : undefined,
   } as NonTerminalStepManeuver,
   distanceMeters,
-  numberedRoad: road && { icon: road[0], distanceMeters: road[1] },
+  numberedRoad: road && {
+    icon: road[0],
+    distanceMeters: road[1],
+    heading: road[2],
+  },
 });
 
 const bannersFor = (...steps: ReturnType<typeof step>[]) => {
@@ -39,13 +44,25 @@ describe('addNumberedRoads', () => {
     expect(bannersFor(step(BranchType.LEFT, 5000, ['is5', 10]))).toEqual([i5]);
   });
 
+  it('includes headings', () => {
+    expect(
+      bannersFor(
+        step(BranchType.SLIGHT_RIGHT, 300, undefined, 'Exit 86'),
+        step(BranchType.MERGE, 5000, ['is5', 20, 'North']),
+      ),
+    ).toEqual([
+      { icon: 'is5', text: 'Exit 86 to I-5 North' },
+      { icon: 'is5', text: 'I-5 North' },
+    ]);
+  });
+
   it('keeps exit numbers and street names', () => {
     expect(
       bannersFor(
         step(BranchType.SLIGHT_RIGHT, 300, undefined, 'Exit 136A'),
         step(BranchType.MERGE, 5000, ['is5', 20]),
       ),
-    ).toEqual([{ icon: 'is5', text: 'Exit 136A' }, i5]);
+    ).toEqual([{ icon: 'is5', text: 'Exit 136A to I-5' }, i5]);
     expect(
       bannersFor(
         step(BranchType.RIGHT, 300, undefined, 'Portland Ave'),

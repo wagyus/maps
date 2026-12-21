@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ItemType } from '../constants';
-import { calculateRoadIcons, calculateStraightPairs } from '../road-icons';
+import type { RoadAxis } from '../road-axes';
+import { calculateNumberedRoads, calculateStraightPairs } from '../road-icons';
 import type { Node, Prefab, PrefabDescription, Road } from '../types';
 
 const curve = (
@@ -35,7 +36,7 @@ describe('calculateStraightPairs', () => {
   });
 });
 
-describe('calculateRoadIcons', () => {
+describe('calculateNumberedRoads', () => {
   const nodes = new Map(
     [
       [1n, 0, 0],
@@ -79,18 +80,30 @@ describe('calculateRoadIcons', () => {
     ]),
     prefabDescriptions: new Map([['exit', exitDesc]]),
   };
-  const calculate = (shield: { x: number; y: number }) =>
-    calculateRoadIcons(tsMapData, [{ ...shield, icon: 'is5' }], () => [
-      ...roads.values(),
-    ]);
+  const calculate = (
+    shield: { x: number; y: number },
+    axis: RoadAxis = 'east-west',
+  ) =>
+    calculateNumberedRoads(
+      tsMapData,
+      [{ ...shield, icon: 'us20' }],
+      new Map([['us20', axis]]),
+      () => [...roads.values()],
+    );
 
   it('follows a road in both directions, but not onto ramps', () => {
     const highway = new Map([
-      [10n, 'is5'],
-      [11n, 'is5'],
+      [10n, { icon: 'us20', heading: 'East' }],
+      [11n, { icon: 'us20', heading: 'East' }],
     ]);
     expect(calculate({ x: 50, y: 5 })).toEqual(highway);
     expect(calculate({ x: 240, y: -5 })).toEqual(highway);
+  });
+
+  it('leaves out headings when traveling across the axis', () => {
+    expect(calculate({ x: 50, y: 5 }, 'north-south').get(10n)).toEqual({
+      icon: 'us20',
+    });
   });
 
   it('ignores shields that are far from any road', () => {
