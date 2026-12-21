@@ -11,8 +11,10 @@ export function keepScreenOn(): void {
   void requestWakeLock();
   document.addEventListener('visibilitychange', () => void requestWakeLock());
   // some browsers only allow it after an interaction, or refuse it at times,
-  // e.g., when the battery is low.
-  document.addEventListener('pointerdown', () => void requestWakeLock());
+  // e.g., when the battery is low. touches only count as interactions once they
+  // end, so `pointerdown` would be too early.
+  document.addEventListener('touchend', () => void requestWakeLock());
+  document.addEventListener('click', () => void requestWakeLock());
 }
 
 async function requestWakeLock(): Promise<void> {
