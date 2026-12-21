@@ -64,3 +64,26 @@ export const WithLaneAndThenHints: Story = {
     unit,
   },
 };
+
+export const WithExit: Story = {
+  args: {
+    ...Default.args,
+    direction: BranchType.SLIGHT_RIGHT,
+    banner: {
+      text: 'Exit 74',
+      toward: 'Julian Rd',
+    },
+  },
+};
+
+export const WithExitToNumberedRoad: Story = {
+  args: {
+    ...Default.args,
+    direction: BranchType.SLIGHT_RIGHT,
+    banner: {
+      icon: 'us93',
+      text: 'Exit 71 to US-93 South',
+      toward: 'Phoenix / Wickenburg',
+    },
+  },
+};

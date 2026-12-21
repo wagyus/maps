@@ -7,9 +7,10 @@ import type { StepManeuver } from '@truckermudgeon/navigation/types';
 import Color from 'color';
 import type { ForwardedRef, Ref } from 'react';
 import { forwardRef, memo } from 'react';
+import { ExitSign } from './ExitSign';
 import { LaneIcon } from './LaneIcon';
 import { SpriteImage } from './SpriteImage';
-import { getNumberWithOrdinal } from './text';
+import { getNumberWithOrdinal, toBannerLines } from './text';
 
 const bgColor = Color('hsl(151,82%,35%)');
 
@@ -76,25 +77,7 @@ export const Directions = memo(
               </Typography>
             )}
             {props.banner && (
-              <Stack direction={'row'} alignItems={'center'} gap={1}>
-                {props.banner.icon && (
-                  <SpriteImage spriteName={props.banner.icon} />
-                )}
-                {props.banner.text && (
-                  <Typography
-                    level={'h2'}
-                    fontWeight={'normal'}
-                    textColor={'#fff'}
-                  >
-                    {props.banner.text}
-                  </Typography>
-                )}
-              </Stack>
-            )}
-            {props.banner?.toward && (
-              <Typography level={'h4'} fontWeight={'normal'} textColor={'#fff'}>
-                {props.banner.toward}
-              </Typography>
+              <Banner banner={props.banner} direction={props.direction} />
             )}
           </Stack>
         </Stack>
@@ -106,6 +89,49 @@ export const Directions = memo(
     );
   }),
 );
+
+const Banner = (props: {
+  banner: NonNullable<StepManeuver['banner']>;
+  direction: BranchType;
+}) => {
+  const { icon } = props.banner;
+  const { exit, name, toward } = toBannerLines(props.banner);
+  return (
+    <>
+      <Stack direction={'row'} alignItems={'center'} gap={1}>
+        {exit && (
+          <ExitSign
+            exit={exit}
+            side={isLeft(props.direction) ? 'left' : 'right'}
+          />
+        )}
+        {icon && <SpriteImage spriteName={icon} />}
+        {name && (
+          <Typography
+            level={'h2'}
+            fontWeight={exit ? 'bold' : 'normal'}
+            textColor={'#fff'}
+          >
+            {name}
+          </Typography>
+        )}
+      </Stack>
+      {toward && (
+        <Typography level={'h4'} fontWeight={'normal'} textColor={'#fff'}>
+          {toward}
+        </Typography>
+      )}
+    </>
+  );
+};
+
+function isLeft(direction: BranchType): boolean {
+  return (
+    direction === BranchType.SLIGHT_LEFT ||
+    direction === BranchType.LEFT ||
+    direction === BranchType.SHARP_LEFT
+  );
+}
 
 const LaneHint = (props: {
   hint: NonNullable<StepManeuver['laneHint']>;

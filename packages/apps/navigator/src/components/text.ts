@@ -145,6 +145,27 @@ export function toDuration(
   };
 }
 
+/**
+ * Splits a banner into what's shown on its first and second lines. Exits, e.g.,
+ * "Exit 5A to I-5 North", have their number separated from their name.
+ */
+export function toBannerLines(banner: NonNullable<StepManeuver['banner']>): {
+  exit?: string;
+  name?: string;
+  toward?: string;
+} {
+  const { text, toward } = banner;
+  const match = /^Exit (\S*\d\S*(?: [A-Z](?:[-/&][A-Z])*)?)(?: to (.+))?$/.exec(
+    text ?? '',
+  );
+  if (!match) {
+    return { name: text, toward };
+  }
+  const [, exit, name] = match;
+  // use the first line for whatever's known about the exit.
+  return name ? { exit, name, toward } : { exit, name: toward };
+}
+
 export function toStepText(maneuver: StepManeuver): string {
   const strings: string[] = [];
 
