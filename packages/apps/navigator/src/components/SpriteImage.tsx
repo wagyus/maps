@@ -38,6 +38,8 @@ export const SpriteImage = (props: SpriteImageProps) => {
           width,
           height,
           display: 'block',
+          // shrinking would crop the sprite.
+          flexShrink: 0,
           objectPosition: `${-x}px ${-y}px`,
           objectFit: 'none',
 
