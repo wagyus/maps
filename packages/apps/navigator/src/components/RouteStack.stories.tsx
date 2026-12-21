@@ -6,6 +6,7 @@ import { Default as RouteControlsDefault } from './RouteControls.stories';
 import { NotFinalSegment } from './SegmentCompleteToast.stories';
 
 import { Directions } from './Directions';
+import { RestWarning } from './RestWarning';
 import { RouteStack } from './RouteStack';
 import { SegmentCompleteToast } from './SegmentCompleteToast';
 
@@ -40,6 +41,7 @@ export const Default: Story = {
         onExpandedToggle={props.onExpandedToggle}
       />
     ),
+    RestWarning: () => <></>,
     SegmentCompleteToast: () => <></>,
     ...eventHandlers,
   },
@@ -54,9 +56,25 @@ export const WithSegmentCompleteToast: Story = {
         onExpandedToggle={props.onExpandedToggle}
       />
     ),
+    RestWarning: () => <></>,
     SegmentCompleteToast: () => (
       <SegmentCompleteToast {...NotFinalSegment.args} />
     ),
     ...eventHandlers,
+  },
+};
+
+export const WithRestWarning: Story = {
+  args: {
+    ...Default.args,
+    RestWarning: () => (
+      <RestWarning
+        minutesUntilRest={190}
+        kmBeforeArrival={64}
+        units={'imperial'}
+        onFindRestStopClick={fn()}
+        onDismissClick={fn()}
+      />
+    ),
   },
 };

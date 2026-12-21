@@ -91,9 +91,14 @@ export function detectJobEvents(opts: {
           `unknown country token ${city.countryToken}`,
         );
 
+        const { source, destination } = telemetry.job;
         jobState = {
-          ...telemetry.job,
+          source,
+          destination,
           toNodeUid: company.nodeUid.toString(16),
+          fromNodeUid: companiesByKey
+            .get(toKey(source) ?? '')
+            ?.nodeUid.toString(16),
           countryCode: country.code,
           countryName: country.name,
         };

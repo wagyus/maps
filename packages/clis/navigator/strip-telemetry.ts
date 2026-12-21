@@ -7,6 +7,8 @@ export function strip(t: TelemetryData, balance?: Balance): TruckSimTelemetry {
     navigation: {
       speedLimit: t.navigation.speedLimit,
       nextRestStop: t.navigation.nextRestStop,
+      distance: t.navigation.distance,
+      time: t.navigation.time,
     },
     truck: {
       speed: t.truck.speed,
@@ -50,12 +52,21 @@ export function strip(t: TelemetryData, balance?: Balance): TruckSimTelemetry {
         mass: t.job.cargo.mass,
         isLoaded: t.job.cargo.isLoaded,
       },
+      deliverBy: t.job.expectedDeliveryTimestamp.value,
+      income: t.job.income,
     },
     jobEnd: t.events && {
       time: t.events.job.delivered.deliveredTimestamp.value,
       delivered: t.events.job.delivered.active,
       cancelled: t.events.job.cancelled.active,
       distanceKm: t.events.job.delivered.distance.km,
+      revenue: t.events.job.delivered.revenue,
+      earnedXp: t.events.job.delivered.earnedXP,
+      cargoDamage: t.events.job.delivered.cargoDamage,
+    },
+    fine: t.events && {
+      active: !!t.events.fine.active,
+      amount: t.events.fine.amount,
     },
     bank: balance && {
       balance: balance.balance,

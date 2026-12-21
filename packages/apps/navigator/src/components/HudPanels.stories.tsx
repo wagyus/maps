@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { BankBalance } from './BankBalance';
+import { DeliveryTimer } from './DeliveryTimer';
 import { FuelGauge } from './FuelGauge';
 import { TripScoreCard } from './TripScoreCard';
 
@@ -24,6 +25,17 @@ export const LowFuel: Story = {
 export const Balance: Story = {
   render: () => (
     <BankBalance balance={53_868} minutesOld={3} currency={'USD'} />
+  ),
+};
+
+export const Delivery: Story = {
+  render: () => (
+    <DeliveryTimer
+      minutesLeft={492}
+      minutesToArrival={410}
+      income={12_345}
+      currency={'USD'}
+    />
   ),
 };
 

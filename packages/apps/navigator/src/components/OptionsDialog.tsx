@@ -1,7 +1,9 @@
 import {
+  Button,
   FormControl,
   FormHelperText,
   FormLabel,
+  Link,
   Modal,
   ModalClose,
   ModalDialog,
@@ -15,6 +17,9 @@ export interface OptionsDialogProps {
   open: boolean;
   options: Readonly<Options>;
   onChange: (option: keyof Options, isEnabled: boolean) => void;
+  /** Where to open the page so that it can keep the screen on. */
+  keepScreenOnUrl?: string;
+  onTripHistoryClick: () => void;
   onClose: () => void;
 }
 
@@ -22,6 +27,14 @@ const descriptions: Record<keyof Options, { label: string; help: string }> = {
   restTimer: {
     label: 'Rest timer',
     help: 'Rest level, and time until mandatory rest',
+  },
+  restWarning: {
+    label: 'Rest warning',
+    help: "When you'll need sleep before arrival",
+  },
+  deliveryTimer: {
+    label: 'Delivery countdown',
+    help: 'Time left, counting the sleep you need, and pay',
   },
   fuelGauge: {
     label: 'Fuel gauge',
@@ -80,6 +93,21 @@ export const OptionsDialog = (props: OptionsDialogProps) => (
             />
           </FormControl>
         ))}
+        {props.keepScreenOnUrl != null && (
+          <Typography level={'body-sm'}>
+            This device&apos;s screen can turn off. To keep it on, open{' '}
+            <Link href={props.keepScreenOnUrl}>the secure page</Link>. Your
+            browser warns about it once, and you need a new pairing code.
+          </Typography>
+        )}
+        <Button
+          size={'lg'}
+          variant={'outlined'}
+          color={'neutral'}
+          onClick={props.onTripHistoryClick}
+        >
+          Trip history
+        </Button>
       </Stack>
     </ModalDialog>
   </Modal>

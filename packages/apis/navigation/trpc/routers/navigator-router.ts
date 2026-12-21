@@ -34,6 +34,7 @@ import type {
   RouteWithSummary,
   SearchResult,
   SearchResultWithRelativeTruckInfo,
+  TripRecord,
 } from '../../types';
 import { publicProcedure, router } from '../init';
 import { loggingMiddleware } from '../middleware/logging';
@@ -288,6 +289,14 @@ export const navigatorRouter = router({
         ),
       );
     }),
+  tripHistory: navigatorSessionProcedure
+    .use(
+      rateLimitMiddleware({
+        maxCalls: 4,
+        per: 'second',
+      }),
+    )
+    .query<TripRecord[]>(({ ctx }) => ctx.services.tripHistory.list()),
   previewRoutes: navigatorGameProcedure
     .use(
       rateLimitMiddleware({

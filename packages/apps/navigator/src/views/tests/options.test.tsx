@@ -35,13 +35,18 @@ describe('options', () => {
     expect(screen.getByText('3 min ago')).toBeVisible();
 
     await userEvent.click(screen.getByRole('button', { name: 'Options' }));
-    await userEvent.click(screen.getByLabelText('Money balance'));
+    const bankSwitch = screen.getByLabelText('Money balance');
+    expect(bankSwitch).toBeChecked();
+    await userEvent.click(bankSwitch);
+    expect(bankSwitch).not.toBeChecked();
     expect(screen.queryByText('$53,868')).toBeNull();
     expect(screen.getByText('436 mi')).toBeInTheDocument();
 
     unmount();
     expect(renderWithApp(<></>).rootStore.options.options).toEqual({
       restTimer: true,
+      restWarning: true,
+      deliveryTimer: true,
       fuelGauge: true,
       bankBalance: false,
       tripScore: true,

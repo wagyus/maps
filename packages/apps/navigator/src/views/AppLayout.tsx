@@ -7,6 +7,7 @@ import type { ReactElement } from 'react';
 import type { MapRef } from 'react-map-gl/maplibre';
 import { SpriteProvider } from '../components/SpriteProvider';
 import { toBannerLines } from '../components/text';
+import { useControlsStore } from '../stores/hooks/use-controls';
 import { useNavSheetStore } from '../stores/hooks/use-nav-sheet';
 import { useRouteStore } from '../stores/hooks/use-route';
 import { Controls } from './Controls';
@@ -152,6 +153,7 @@ const HudStackGridItem = observer(
   }) => {
     const navSheetStore = useNavSheetStore();
     const routeStore = useRouteStore();
+    const controlsStore = useControlsStore();
     const showRouteStack = computed(
       () => !navSheetStore.showNavSheet && routeStore.activeRoute != null,
     );
@@ -169,7 +171,9 @@ const HudStackGridItem = observer(
         (roundaboutExitNumber != null ? 5 : 0)
       );
     });
-    const portraitPb = computed(() => (showRouteStack.get() ? 13 : 0));
+    const portraitPb = computed(() =>
+      showRouteStack.get() ? (controlsStore.restWarning ? 23 : 13) : 0,
+    );
     return (
       <Grid
         container

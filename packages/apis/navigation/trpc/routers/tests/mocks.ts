@@ -107,6 +107,7 @@ export function mockServices(overrides: Partial<Services> = {}): Services {
     domainEventSink: { publish: vi.fn() },
     search: {} as Services['search'],
     routing: {} as Services['routing'],
+    tripHistory: { isEnabled: false, add: vi.fn(), list: () => [] },
     ...overrides,
   };
 }
@@ -159,6 +160,7 @@ export function mockTelemetryContext(
       metrics: services.metrics,
       rateLimit: services.rateLimit,
       sessionActors: services.sessionActors,
+      tripHistory: services.tripHistory,
       ...opts.services,
     },
   };

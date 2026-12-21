@@ -213,6 +213,31 @@ export interface TrailerState {
   position: [lon: number, lat: number];
 }
 
+/** A delivered job. */
+export interface TripRecord {
+  /** When the job was delivered, in ms since the Unix epoch. */
+  deliveredAt: number;
+  game: 'ats' | 'ets2';
+  cargoName: string;
+  cargoMassKg: number;
+  source: JobLocation;
+  destination: JobLocation;
+  /** The length of the job according to the game. */
+  distanceKm: number;
+  revenue: number;
+  earnedXp: number;
+  /** [0, 1] */
+  cargoDamage: number;
+  isLate: boolean;
+  /** Fines during the job. */
+  fines: { count: number; amount: number };
+  /** Missing when too little of the job was measured. */
+  fuel?: Pick<
+    TripSummary,
+    'distanceKm' | 'fuelLiters' | 'expectedLitersPer100Km' | 'score'
+  >;
+}
+
 /** The fuel economy of a job, from picking up its cargo to delivering it. */
 export interface TripSummary {
   id: number;
@@ -232,6 +257,8 @@ export interface JobState {
   source: JobLocation;
   destination: JobLocation;
   toNodeUid: string;
+  /** Where to pick up the cargo, if it's a known company. */
+  fromNodeUid?: string;
   countryCode: string;
   countryName: string;
 }
@@ -264,6 +291,19 @@ export interface GameState extends TelemetrySample {
   bank?: {
     balance: number;
     minutesOld: number;
+  };
+  /** What's left of the route in the game's own GPS, if it has one. */
+  gameGps?: {
+    /** In-game minutes until arrival. */
+    minutes: number;
+    distanceKm: number;
+  };
+  job?: {
+    /** In-game minutes until the job is late. Negative when late. */
+    minutesLeft: number;
+    income: number;
+    /** Whether the cargo has been picked up. */
+    isLoaded: boolean;
   };
   scale: number;
 }

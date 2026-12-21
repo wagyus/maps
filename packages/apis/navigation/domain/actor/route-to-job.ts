@@ -5,9 +5,9 @@ import type { RouteWithLookup } from './generate-routes';
 const retryDelayMs = 10_000;
 
 /**
- * Routes to a job's destination once its trailer is attached, and clears that
- * route when the job ends. Routes chosen by the user during a job are left
- * alone.
+ * Routes to where a job's cargo has to be picked up, then to the job's
+ * destination once the cargo is attached. Clears that route when the job ends.
+ * Routes chosen by the user during a job are left alone.
  *
  * Must be called after `detectJobEvents`, so that `readJobState` is up to date
  * by the time this handles the same telemetry.
@@ -32,8 +32,11 @@ export function routeToJob(opts: {
     onError,
   } = opts;
 
-  // The job destination that's been routed to, or is being routed to.
+  // The pickup or destination that's been routed to, or is being routed to.
   let handledNodeUid: string | undefined;
+  // The job whose cargo was picked up. It can be detached for a while on the
+  // way to the destination.
+  let pickedUpJob: JobState | undefined;
   // The last node of the route set by this function.
   let jobRouteEnd: bigint | undefined;
   let retryAt = 0;
@@ -43,9 +46,10 @@ export function routeToJob(opts: {
       return;
     }
 
-    const toNodeUid = readJobState()?.toNodeUid;
-    if (toNodeUid == null) {
+    const job = readJobState();
+    if (job == null) {
       handledNodeUid = undefined;
+      pickedUpJob = undefined;
       retryAt = 0;
       if (jobRouteEnd != null && routeEnd(readActiveRoute()) === jobRouteEnd) {
         setActiveRoute(undefined);
@@ -54,9 +58,14 @@ export function routeToJob(opts: {
       return;
     }
 
+    // the driver's own trailer can be attached before it's loaded.
+    if (telemetry.trailer.attached && telemetry.job.cargo?.isLoaded !== false) {
+      pickedUpJob = job;
+    }
+    const toNodeUid = pickedUpJob === job ? job.toNodeUid : job.fromNodeUid;
     if (
+      toNodeUid == null ||
       toNodeUid === handledNodeUid ||
-      !telemetry.trailer.attached ||
       Date.now() < retryAt
     ) {
       return;
@@ -70,7 +79,9 @@ export function routeToJob(opts: {
           return;
         }
         if (!route) {
-          throw new Error(`no route to job destination ${toNodeUid}`);
+          throw new Error(
+            `no route to job's pickup or destination ${toNodeUid}`,
+          );
         }
         jobRouteEnd = routeEnd(route);
         setActiveRoute(route);

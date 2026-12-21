@@ -22,15 +22,28 @@ export interface ControlsStore {
   minutesUntilRest: number | undefined;
   fuel: GameState['fuel'];
   bank: GameState['bank'];
+  job: GameState['job'];
+  gameGps: GameState['gameGps'];
   /** The last delivered job, until it's dismissed. */
   completedTrip: TripSummary | undefined;
   /** How long the driver can drive between sleeps, in in-game minutes. */
   readonly maxDrivingMinutes: number;
+  /**
+   * In-game minutes until the job's cargo can be delivered, including the sleep
+   * that's needed on the way. Unknown until the cargo is picked up.
+   */
+  readonly minutesToDelivery: number | undefined;
+  /** Set when the driver has to sleep before the end of the route. */
+  readonly restWarning:
+    | { minutesUntilRest: number; kmBeforeArrival: number }
+    | undefined;
   readonly units: 'imperial' | 'metric';
   readonly showRecenterFab: boolean;
   readonly showRouteFab: boolean;
   readonly showSearchFab: boolean;
   readonly showOptionsFab: boolean;
+  updateFrom(gameState: GameState): void;
+  dismissRestWarning(): void;
   showTrip(trip: TripSummary): void;
   dismissTrip(): void;
 }
@@ -38,6 +51,8 @@ export interface ControlsStore {
 /** Which extras are shown. Remembered by each device. */
 export interface Options {
   restTimer: boolean;
+  restWarning: boolean;
+  deliveryTimer: boolean;
   fuelGauge: boolean;
   bankBalance: boolean;
   tripScore: boolean;

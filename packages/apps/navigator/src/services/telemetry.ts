@@ -49,9 +49,7 @@ export class TelemetryService {
               if (session.bindingStale) {
                 session.bindingStale = false;
               }
-              this.controls.minutesUntilRest = gameState.minutesUntilRest;
-              this.controls.fuel = gameState.fuel;
-              this.controls.bank = gameState.bank;
+              this.controls.updateFrom(gameState);
               if (session.map === 'usa') {
                 this.controls.limit = gameState.speedLimit.mph;
                 this.controls.speed = Math.round(speedAbs * 2.236936);
@@ -64,6 +62,10 @@ export class TelemetryService {
           }
           case 'routeUpdate':
             runInAction(() => {
+              if (event.data?.id !== route.activeRoute?.id) {
+                // e.g., from the pickup to the job's destination.
+                route.segmentComplete = undefined;
+              }
               route.activeRoute = event.data;
               route.activeRouteIndex = undefined;
             });

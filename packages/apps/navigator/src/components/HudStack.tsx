@@ -2,6 +2,8 @@ import { Stack } from '@mui/joy';
 import type { ReactElement } from 'react';
 
 const SHORT_SCREEN = '@media (max-height: 500px)';
+const SMALL_UPRIGHT_SCREEN =
+  '@media (min-height: 500px) and (max-height: 700px) and (orientation: portrait)';
 
 export const HudStack = (props: {
   Direction: () => ReactElement;
@@ -23,6 +25,12 @@ export const HudStack = (props: {
           pointerEvents: 'auto',
           // there isn't enough room for one column on sideways phones.
           [SHORT_SCREEN]: { flexDirection: 'row-reverse', alignItems: 'start' },
+          // puts the compass next to the speed limit.
+          [SMALL_UPRIGHT_SCREEN]: {
+            flexDirection: 'row-reverse',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+          },
         }}
       >
         <props.Direction />

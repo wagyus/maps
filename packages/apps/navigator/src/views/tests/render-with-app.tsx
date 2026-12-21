@@ -74,6 +74,7 @@ function defaultFakeRouteRenderer(): RouteRenderer {
 function defaultFakeNavSheetController(): NavSheetController {
   return {
     onDestinationRoutesClick: vi.fn(),
+    onDestinationTypeClick: vi.fn(),
   } as unknown as NavSheetController;
 }
 
@@ -124,8 +125,10 @@ export function renderWithApp(
   const navSheet = stores?.navSheet ?? new NavSheetStoreImpl();
   const camera = stores?.camera ?? new CameraStoreImpl(navSheet);
   const route = stores?.route ?? new RouteStoreImpl();
+  const optionsStore = new OptionsStoreImpl();
   const controls =
-    stores?.controls ?? new ControlsStoreImpl(session, camera, route, navSheet);
+    stores?.controls ??
+    new ControlsStoreImpl(session, camera, route, navSheet, optionsStore);
   const uiEnv = stores?.uiEnv ?? new UiEnvironmentStoreImpl(defaultBreakpoints);
   const mapPadding =
     stores?.mapPadding ??
@@ -138,7 +141,7 @@ export function renderWithApp(
     controls,
     uiEnv,
     mapPadding,
-    options: new OptionsStoreImpl(),
+    options: optionsStore,
   });
   const services: AppServices = {
     controller: serviceOverrides?.controller ?? defaultFakeController(),
@@ -147,6 +150,9 @@ export function renderWithApp(
       serviceOverrides?.routeRenderer ?? defaultFakeRouteRenderer(),
     navSheetController:
       serviceOverrides?.navSheetController ?? defaultFakeNavSheetController(),
+    tripApi: serviceOverrides?.tripApi ?? {
+      getHistory: vi.fn().mockResolvedValue([]),
+    },
     transitionDurationMs: serviceOverrides?.transitionDurationMs ?? 0,
   };
   const result = render(ui, {

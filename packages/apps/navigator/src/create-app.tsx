@@ -17,6 +17,7 @@ import { RouteRenderer } from './services/route-renderer';
 import { SearchApiImpl } from './services/search-api';
 import { TelemetryService } from './services/telemetry';
 import { TelemetryPlayer } from './services/telemetry-player';
+import { TripApiImpl } from './services/trip-api';
 import { CameraStoreImpl } from './stores/camera';
 import { RootStoreProvider } from './stores/context';
 import { ControlsStoreImpl } from './stores/controls';
@@ -50,11 +51,13 @@ export function createApp({
   const navSheetStore = new NavSheetStoreImpl();
   const camera = new CameraStoreImpl(navSheetStore);
   const route = new RouteStoreImpl();
+  const optionsStore = new OptionsStoreImpl();
   const controlsStore = new ControlsStoreImpl(
     session,
     camera,
     route,
     navSheetStore,
+    optionsStore,
   );
   const uiEnv = new UiEnvironmentStoreImpl(joyTheme.breakpoints.values);
   const mapPaddingStore = new MapPaddingStoreImpl(
@@ -71,7 +74,7 @@ export function createApp({
     controls: controlsStore,
     uiEnv,
     mapPadding: mapPaddingStore,
-    options: new OptionsStoreImpl(),
+    options: optionsStore,
   });
 
   //
@@ -155,6 +158,7 @@ export function createApp({
     mapCamera,
     routeRenderer,
     navSheetController,
+    tripApi: new TripApiImpl(appClient),
     transitionDurationMs,
   };
 

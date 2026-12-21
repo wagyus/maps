@@ -1,14 +1,18 @@
 import { EventEmitter } from 'events';
-import type { TripSummary, TruckSimTelemetry } from '../../types';
+import type { TripRecord, TripSummary, TruckSimTelemetry } from '../../types';
 import type { TelemetryEventEmitter } from '../session-actor';
 
 export type TripEventEmitter = EventEmitter<{
   /** Emitted when a job with cargo is delivered. */
+  delivered: [TripRecord];
+  /** Emitted after `delivered`, if enough of the job was measured. */
   complete: [TripSummary];
 }>;
 
 interface Trip {
   key: string;
+  job: TruckSimTelemetry['job'];
+  fines: TripRecord['fines'];
   cargoName: string;
   cargoMassKg: number;
   distanceKm: number;
@@ -43,6 +47,8 @@ export function detectTripEvents(opts: {
         const { name, mass } = telemetry.job.cargo!;
         trip = {
           key,
+          job: telemetry.job,
+          fines: { count: 0, amount: 0 },
           cargoName: name,
           cargoMassKg: mass,
           distanceKm: 0,
@@ -50,6 +56,16 @@ export function detectTripEvents(opts: {
         };
       } else if (key != null && trip && last) {
         accumulate(trip, last, telemetry);
+      }
+      const { fine } = telemetry;
+      if (
+        trip &&
+        fine?.amount &&
+        last?.fine &&
+        fine.active !== last.fine.active
+      ) {
+        trip.fines.count++;
+        trip.fines.amount += fine.amount;
       }
 
       const jobEnd = telemetry.jobEnd;
@@ -64,17 +80,41 @@ export function detectTripEvents(opts: {
       const isCancelled =
         jobEnd.cancelled !== last.jobEnd.cancelled &&
         jobEnd.delivered === last.jobEnd.delivered;
-      if (!isCancelled && trip.distanceKm >= MIN_TRIP_KM && trip.fuelLiters) {
-        completedTrip = {
-          id: jobEnd.time,
-          cargoName: trip.cargoName,
-          cargoMassKg: trip.cargoMassKg,
-          distanceKm: trip.distanceKm,
-          jobDistanceKm: jobEnd.distanceKm,
-          fuelLiters: trip.fuelLiters,
-          ...toFuelScore(trip),
-        };
-        tripEventEmitter.emit('complete', completedTrip);
+      if (!isCancelled) {
+        const { cargoName, cargoMassKg, job } = trip;
+        const fuel =
+          trip.distanceKm >= MIN_TRIP_KM && trip.fuelLiters
+            ? {
+                distanceKm: trip.distanceKm,
+                fuelLiters: trip.fuelLiters,
+                ...toFuelScore(trip),
+              }
+            : undefined;
+        tripEventEmitter.emit('delivered', {
+          deliveredAt: Date.now(),
+          game: telemetry.game.game.name,
+          cargoName,
+          cargoMassKg,
+          source: job.source,
+          destination: job.destination,
+          distanceKm: jobEnd.distanceKm,
+          revenue: jobEnd.revenue ?? 0,
+          earnedXp: jobEnd.earnedXp ?? 0,
+          cargoDamage: jobEnd.cargoDamage ?? 0,
+          isLate: !!job.deliverBy && jobEnd.time > job.deliverBy,
+          fines: trip.fines,
+          fuel,
+        });
+        if (fuel) {
+          completedTrip = {
+            id: jobEnd.time,
+            cargoName,
+            cargoMassKg,
+            jobDistanceKm: jobEnd.distanceKm,
+            ...fuel,
+          };
+          tripEventEmitter.emit('complete', completedTrip);
+        }
       }
       trip = undefined;
     },

@@ -34,6 +34,9 @@ export const TruckSimTelemetrySchema = z.object({
     // in-game milliseconds until the driver has to sleep. negative when overdue.
     // optional, because older telemetry clients don't send it.
     nextRestStop: z.number().optional(),
+    // what's left of the route in the game's own GPS. 0 when it has no route.
+    distance: z.number().optional(), // m
+    time: z.number().optional(), // in-game milliseconds
   }),
   truck: z.object({
     speed: SpeedSchema,
@@ -70,6 +73,8 @@ export const TruckSimTelemetrySchema = z.object({
         isLoaded: z.boolean(),
       })
       .optional(),
+    deliverBy: z.number().optional(), // minutes since Day 0
+    income: z.number().optional(),
   }),
   // about the last job that was delivered or cancelled
   jobEnd: z
@@ -79,6 +84,17 @@ export const TruckSimTelemetrySchema = z.object({
       delivered: z.boolean(),
       cancelled: z.boolean(),
       distanceKm: z.number(),
+      revenue: z.number().optional(),
+      earnedXp: z.number().optional(),
+      cargoDamage: z.number().optional(), // [0, 1]
+    })
+    .optional(),
+  // about the last fine
+  fine: z
+    .object({
+      // flips whenever the driver is fined
+      active: z.boolean(),
+      amount: z.number(),
     })
     .optional(),
   // from the latest save file

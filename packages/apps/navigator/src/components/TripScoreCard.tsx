@@ -1,14 +1,17 @@
 import { Box, Button, Modal, ModalDialog, Stack, Typography } from '@mui/joy';
 import type { TripSummary } from '@truckermudgeon/navigation/types';
+import {
+  formatDistance,
+  formatEconomy,
+  formatFuel,
+  formatMass,
+} from './format';
 
 export interface TripScoreCardProps {
   trip: TripSummary;
   units: 'metric' | 'imperial';
   onClose: () => void;
 }
-
-const KM_PER_MILE = 1.609344;
-const LITERS_PER_GALLON = 3.785412;
 
 export const TripScoreCard = ({ trip, units, onClose }: TripScoreCardProps) => {
   const litersPer100Km = (trip.fuelLiters / trip.distanceKm) * 100;
@@ -81,28 +84,4 @@ function rate(score: number): { color: string; verdict: string } {
     return { color: 'warning.400', verdict: 'Fair' };
   }
   return { color: 'danger.500', verdict: 'Thirsty' };
-}
-
-function formatEconomy(litersPer100Km: number, units: string): string {
-  return units === 'imperial'
-    ? `${((100 / KM_PER_MILE / litersPer100Km) * LITERS_PER_GALLON).toFixed(1)} mpg`
-    : `${litersPer100Km.toFixed(1)} L/100 km`;
-}
-
-function formatDistance(km: number, units: string): string {
-  return units === 'imperial'
-    ? `${Math.round(km / KM_PER_MILE)} mi`
-    : `${Math.round(km)} km`;
-}
-
-function formatFuel(liters: number, units: string): string {
-  return units === 'imperial'
-    ? `${(liters / LITERS_PER_GALLON).toFixed(1)} gal`
-    : `${liters.toFixed(1)} L`;
-}
-
-function formatMass(kg: number, units: string): string {
-  return units === 'imperial'
-    ? `${Math.round(kg * 2.204623).toLocaleString('en-US')} lb`
-    : `${(kg / 1000).toFixed(1)} t`;
 }

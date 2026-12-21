@@ -290,9 +290,14 @@ export const telemetryRouter = router({
     .mutation(async ({ ctx, input }) => {
       assert(ctx.auth.state === AuthState.DEVICE_AUTHENTICATED);
       const {
-        services: { kv, sessionActors },
+        services: { kv, sessionActors, tripHistory },
       } = ctx;
       const { data } = input;
+
+      if (tripHistory.isEnabled) {
+        // keep measuring trips while no viewers are connected.
+        sessionActors.getOrCreate(ctx.auth.deviceId);
+      }
 
       // TODO look for sketchy data.
 
@@ -300,7 +305,7 @@ export const telemetryRouter = router({
 
       const viewerCount = sessionActors.get(ctx.auth.deviceId)
         ?.attachedClientIds.size;
-      if (!viewerCount) {
+      if (!viewerCount && !tripHistory.isEnabled) {
         return;
       }
 

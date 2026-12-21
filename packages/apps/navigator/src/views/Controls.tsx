@@ -4,13 +4,14 @@ import {
   Search,
   SettingsOutlined,
 } from '@mui/icons-material';
-import { Stack } from '@mui/joy';
+import { Box } from '@mui/joy';
 import { UnreachableError } from '@truckermudgeon/base/precon';
 import { action } from 'mobx';
 import { observer } from 'mobx-react-lite';
 import { useState } from 'react';
 import { BankBalance } from '../components/BankBalance';
 import { Compass } from '../components/Compass';
+import { DeliveryTimer } from '../components/DeliveryTimer';
 import { Fab } from '../components/Fab';
 import { FuelGauge } from '../components/FuelGauge';
 import { HudStack } from '../components/HudStack';
@@ -23,7 +24,8 @@ import { useControlsStore } from '../stores/hooks/use-controls';
 import { useNavSheetStore } from '../stores/hooks/use-nav-sheet';
 import { useOptionsStore } from '../stores/hooks/use-options';
 import { useSessionStore } from '../stores/hooks/use-session';
-import { requestWakeLock } from '../util/browser';
+import { toKeepScreenOnUrl } from '../util/browser';
+import { TripHistory } from './TripHistory';
 
 export const Controls = () => (
   <HudStack
@@ -46,7 +48,6 @@ const CompassControl = observer(() => {
       mode={session.themeMode}
       bearing={controls.bearing}
       onClick={action(() => {
-        requestWakeLock();
         switch (camera.bearingMode) {
           case BearingMode.MATCH_MAP:
             camera.setNorthLock();
@@ -74,15 +75,42 @@ const SpeedLimitControl = observer(() => {
 });
 
 const Panels = observer(() => {
-  const { minutesUntilRest, maxDrivingMinutes, fuel, bank, units } =
-    useControlsStore();
+  const {
+    minutesUntilRest,
+    maxDrivingMinutes,
+    minutesToDelivery,
+    restWarning,
+    job,
+    fuel,
+    bank,
+    units,
+  } = useControlsStore();
+  const currency = units === 'imperial' ? 'USD' : 'EUR';
   const { options } = useOptionsStore();
   return (
-    <Stack gap={1}>
-      {options.restTimer && minutesUntilRest != null && (
+    <Box
+      display={'grid'}
+      gap={1}
+      sx={{
+        // there isn't enough room for one column on small upright phones.
+        [`@media (min-height: 500px) and (max-height: ${restWarning ? 880 : 780}px)`]:
+          { gridTemplateColumns: 'auto auto', direction: 'rtl' },
+        '& > *': { direction: 'ltr' },
+      }}
+    >
+      {/* the warning already shows how much time is left */}
+      {options.restTimer && minutesUntilRest != null && !restWarning && (
         <RestTimer
           minutesLeft={minutesUntilRest}
           maxMinutes={maxDrivingMinutes}
+        />
+      )}
+      {options.deliveryTimer && job && (
+        <DeliveryTimer
+          minutesLeft={job.minutesLeft}
+          minutesToArrival={minutesToDelivery}
+          income={job.income}
+          currency={currency}
         />
       )}
       {options.fuelGauge && fuel && (
@@ -92,10 +120,10 @@ const Panels = observer(() => {
         <BankBalance
           balance={bank.balance}
           minutesOld={bank.minutesOld}
-          currency={units === 'imperial' ? 'USD' : 'EUR'}
+          currency={currency}
         />
       )}
-    </Stack>
+    </Box>
   );
 });
 
@@ -103,6 +131,7 @@ const OptionsFab = observer(() => {
   const controls = useControlsStore();
   const optionsStore = useOptionsStore();
   const [isOpen, setIsOpen] = useState(false);
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   return (
     <>
       <Fab
@@ -112,17 +141,26 @@ const OptionsFab = observer(() => {
         label={'Options'}
         Icon={() => <SettingsOutlined sx={{ transform: 'scale(1.25)' }} />}
         onClick={() => {
-          requestWakeLock();
           setIsOpen(true);
         }}
       />
       <OptionsDialog
         open={isOpen}
-        options={optionsStore.options}
+        // a copy, so that this is rendered again when an option changes.
+        options={{ ...optionsStore.options }}
         onChange={(option, isEnabled) =>
           optionsStore.setOption(option, isEnabled)
         }
+        keepScreenOnUrl={toKeepScreenOnUrl()}
+        onTripHistoryClick={() => {
+          setIsOpen(false);
+          setIsHistoryOpen(true);
+        }}
         onClose={() => setIsOpen(false)}
+      />
+      <TripHistory
+        open={isHistoryOpen}
+        onClose={() => setIsHistoryOpen(false)}
       />
     </>
   );
@@ -140,7 +178,6 @@ const RecenterFab = observer(() => {
         <NavigationOutlined sx={{ transform: 'scale(1.25) rotate(30deg)' }} />
       )}
       onClick={action(() => {
-        requestWakeLock();
         camera.setFollow();
       })}
     />
@@ -155,7 +192,6 @@ const RouteFab = observer(() => {
       show={controls.showRouteFab}
       Icon={() => <Directions sx={{ transform: 'scale(1.25)' }} />}
       onClick={action(() => {
-        requestWakeLock();
         navSheet.startChooseDestinationFlow();
       })}
     />
@@ -170,7 +206,6 @@ const SearchFab = observer(() => {
       show={controls.showSearchFab}
       Icon={() => <Search sx={{ transform: 'scale(1.25)' }} />}
       onClick={action(() => {
-        requestWakeLock();
         navSheet.startSearchAlongFlow();
       })}
     />

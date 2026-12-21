@@ -15,6 +15,7 @@ import { memo } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createApp } from './create-app';
 import './index.css';
+import { keepScreenOn, toWsUrl } from './util/browser';
 import { SessionGate } from './views/SessionGate';
 
 // maplibre-gl looks for its worker next to its own module, which isn't where
@@ -39,11 +40,7 @@ const appClient = createTRPCProxyClient<AppRouter>({
   links: [
     wsLink({
       client: createWSClient({
-        // use this page's host, so that it also works from other devices.
-        url: import.meta.env.VITE_WS_URL.replace(
-          '//localhost:',
-          `//${window.location.hostname}:`,
-        ),
+        url: toWsUrl(import.meta.env.VITE_WS_URL, window.location),
         connectionParams: () => {
           const viewerId = localStorage.getItem('viewerId');
           return viewerId ? { viewerId } : null;
@@ -74,6 +71,8 @@ const { App, store } = createApp({
 // rebuild the entire app tree below — `<App />` is a fresh closure
 // each render and would otherwise force a remount.
 const MemoApp = memo(() => <App />);
+
+keepScreenOn();
 
 root.render(
   <React.StrictMode>

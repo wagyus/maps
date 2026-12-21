@@ -5,6 +5,8 @@ const STORAGE_KEY = 'options';
 
 const defaultOptions: Options = {
   restTimer: true,
+  restWarning: true,
+  deliveryTimer: true,
   fuelGauge: true,
   bankBalance: true,
   tripScore: true,

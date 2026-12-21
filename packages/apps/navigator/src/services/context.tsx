@@ -7,6 +7,7 @@ import { useNavSheetStore } from '../stores/hooks/use-nav-sheet';
 import { useRouteStore } from '../stores/hooks/use-route';
 import type { MapCamera } from './map';
 import type { RouteRenderer } from './route-renderer';
+import type { TripApi } from './trip-api';
 
 /**
  * The non-store dependencies a view tree needs. Read individual
@@ -18,6 +19,7 @@ export interface AppServices {
   mapCamera: MapCamera;
   routeRenderer: RouteRenderer;
   navSheetController: NavSheetController;
+  tripApi: TripApi;
   transitionDurationMs: number;
 }
 
@@ -56,6 +58,10 @@ export function useRouteRenderer(): RouteRenderer {
 
 export function useNavSheetController(): NavSheetController {
   return useServices().navSheetController;
+}
+
+export function useTripApi(): TripApi {
+  return useServices().tripApi;
 }
 
 export function useTransitionDurationMs(): number {

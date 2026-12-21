@@ -1,51 +1,21 @@
-import { Stack, Typography } from '@mui/joy';
+import type { Currency } from './format';
+import { formatMoney } from './format';
+import { TextPanel } from './TextPanel';
 
 export interface BankBalanceProps {
   balance: number;
   minutesOld: number;
-  currency: 'USD' | 'EUR';
+  currency: Currency;
 }
 
-export const BankBalance = (props: BankBalanceProps) => {
-  const { balance, minutesOld, currency } = props;
-  const color = balance < 0 ? '#ff5252' : 'white';
-  return (
-    <Stack
-      gap={0.5}
-      width={'7.25em'}
-      paddingInline={1}
-      paddingBlock={0.75}
-      borderRadius={'0.5em'}
-      alignItems={'end'}
-      sx={{ backgroundColor: '#000' }}
-    >
-      <Typography
-        level={'title-lg'}
-        lineHeight={1}
-        fontWeight={'bold'}
-        noWrap={true}
-        sx={{ color }}
-      >
-        {formatMoney(balance, currency)}
-      </Typography>
-      <Typography level={'body-xs'} lineHeight={1} sx={{ color: 'white' }}>
-        {formatAge(minutesOld)}
-      </Typography>
-    </Stack>
-  );
-};
-
-function formatMoney(amount: number, currency: 'USD' | 'EUR'): string {
-  // big amounts don't fit.
-  const isBig = Math.abs(amount) >= 10_000_000;
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency,
-    minimumFractionDigits: 0,
-    maximumFractionDigits: isBig ? 2 : 0,
-    notation: isBig ? 'compact' : 'standard',
-  }).format(amount);
-}
+export const BankBalance = (props: BankBalanceProps) => (
+  <TextPanel
+    label={'Bank balance'}
+    value={formatMoney(props.balance, props.currency)}
+    status={props.balance < 0 ? 'critical' : 'normal'}
+    captions={[formatAge(props.minutesOld)]}
+  />
+);
 
 function formatAge(minutes: number): string {
   if (minutes < 1) {

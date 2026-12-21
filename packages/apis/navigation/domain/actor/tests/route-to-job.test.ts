@@ -19,13 +19,19 @@ describe('routeToJob', () => {
     vi.fn<(toNodeUid: bigint) => Promise<RouteWithLookup | undefined>>();
   const onError = vi.fn();
 
-  const setJob = (toNodeUid: string | undefined) => {
-    job = toNodeUid == null ? undefined : ({ toNodeUid } as JobState);
+  const setJob = (toNodeUid: string | undefined, fromNodeUid?: string) => {
+    job =
+      toNodeUid == null ? undefined : ({ toNodeUid, fromNodeUid } as JobState);
   };
-  const tick = async (opts: { attached: boolean; paused?: boolean }) => {
+  const tick = async (opts: {
+    attached: boolean;
+    paused?: boolean;
+    isLoaded?: boolean;
+  }) => {
     telemetryEventEmitter.emit('telemetry', {
       game: { paused: opts.paused ?? false },
       trailer: { attached: opts.attached },
+      job: { cargo: { isLoaded: opts.isLoaded ?? true } },
     } as TruckSimTelemetry);
     // let the generated route settle.
     await vi.advanceTimersByTimeAsync(0);
@@ -59,6 +65,28 @@ describe('routeToJob', () => {
     await tick({ attached: true });
     expect(generateRoute).toHaveBeenCalledOnce();
     expect(activeRoute).toEqual(routeTo(0xabn));
+  });
+
+  it('routes to the pickup first', async () => {
+    setJob('ab', 'cd');
+    await tick({ attached: false });
+    expect(activeRoute).toEqual(routeTo(0xcdn));
+
+    // the driver's own trailer, before it's loaded.
+    await tick({ attached: true, isLoaded: false });
+    expect(generateRoute).toHaveBeenCalledOnce();
+
+    await tick({ attached: true });
+    expect(activeRoute).toEqual(routeTo(0xabn));
+
+    // stays on the way to the destination.
+    await tick({ attached: false });
+    expect(activeRoute).toEqual(routeTo(0xabn));
+    expect(generateRoute).toHaveBeenCalledTimes(2);
+
+    setJob(undefined);
+    await tick({ attached: false });
+    expect(activeRoute).toBeUndefined();
   });
 
   it('clears the route when the job ends, and routes to the next job', async () => {

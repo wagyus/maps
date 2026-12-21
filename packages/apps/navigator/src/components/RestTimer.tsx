@@ -1,4 +1,5 @@
 import { Hotel } from '@mui/icons-material';
+import { formatHoursAndMinutes } from './format';
 import { HudPanel } from './HudPanel';
 
 export interface RestTimerProps {
@@ -29,8 +30,3 @@ export const RestTimer = ({ minutesLeft, maxMinutes }: RestTimerProps) => {
     />
   );
 };
-
-function formatHoursAndMinutes(minutes: number): string {
-  const hours = Math.floor(minutes / 60);
-  return hours > 0 ? `${hours}h ${minutes % 60}m` : `${minutes}m`;
-}

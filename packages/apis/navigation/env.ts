@@ -17,6 +17,9 @@ const EnvSchema = z.object({
     .default('false')
     .transform(val => val === 'true'),
 
+  // where to remember delivered jobs. only for servers with a single driver.
+  TRIP_HISTORY_FILE: z.string().optional(),
+
   RATE_LIMIT_ENABLED: z
     .enum(['true', 'false'])
     .default('true')

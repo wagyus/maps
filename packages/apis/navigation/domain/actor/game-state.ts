@@ -13,6 +13,9 @@ import bearing from '@turf/bearing';
 import SunCalc from 'suncalc';
 import type { GameState, TruckSimTelemetry } from '../../types';
 
+// jobs without a deadline have a missing or a very distant one.
+const MAX_MINUTES_LEFT = 60 * 24 * 60;
+
 export function toGameState(telemetry: TruckSimTelemetry): GameState {
   const {
     truck,
@@ -54,7 +57,31 @@ export function toGameState(telemetry: TruckSimTelemetry): GameState {
       balance: bank.balance,
       minutesOld: Math.floor(bank.ageMs / 60_000),
     },
+    gameGps: toGameGps(telemetry),
+    job: toJob(telemetry),
     scale: telemetry.game.scale,
+  };
+}
+
+function toGameGps({ navigation }: TruckSimTelemetry): GameState['gameGps'] {
+  const { distance, time } = navigation;
+  return distance && time
+    ? { minutes: Math.round(time / 60_000), distanceKm: distance / 1000 }
+    : undefined;
+}
+
+function toJob({ job, game, trailer }: TruckSimTelemetry): GameState['job'] {
+  if (!job.deliverBy || job.destination.city.id === '') {
+    return undefined;
+  }
+  const minutesLeft = job.deliverBy - game.time.value;
+  if (minutesLeft > MAX_MINUTES_LEFT) {
+    return undefined;
+  }
+  return {
+    minutesLeft,
+    income: job.income ?? 0,
+    isLoaded: trailer.attached && job.cargo?.isLoaded !== false,
   };
 }
 

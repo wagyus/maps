@@ -7,7 +7,6 @@ import type { WebSocket } from 'ws';
 import { AuthState } from '../domain/auth/auth-state';
 import { verifyReconnectSignature } from '../domain/auth/verify-reconnect';
 import type { SessionActor } from '../domain/session-actor';
-import type { ReadonlySessionActorRegistry } from '../infra/actors/registry';
 import { navigatorKeys } from '../infra/kv/store';
 import { logger } from '../infra/logging/logger';
 import type { Services } from '../infra/services';
@@ -41,9 +40,10 @@ export interface TelemetryContext {
         state: AuthState.DEVICE_AUTHENTICATED;
         deviceId: string;
       };
-  services: Pick<Services, 'kv' | 'metrics' | 'rateLimit'> & {
-    sessionActors: ReadonlySessionActorRegistry;
-  };
+  services: Pick<
+    Services,
+    'kv' | 'metrics' | 'rateLimit' | 'sessionActors' | 'tripHistory'
+  >;
 }
 
 export interface NavigatorContext {
@@ -85,6 +85,7 @@ export async function createContext(opts: {
           metrics: services.metrics,
           rateLimit: services.rateLimit,
           sessionActors: services.sessionActors,
+          tripHistory: services.tripHistory,
         },
         wsConnectionState,
       };

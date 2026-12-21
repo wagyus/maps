@@ -18,6 +18,14 @@ describe('isAllowedOrigin', () => {
     expect(check(origin, '192.168.1.5:62840', false)).toBe(false);
   });
 
+  it('allows pages with the same address and port as the server', () => {
+    const origin = 'https://192.168.1.5:5443';
+    expect(check(origin, '192.168.1.5:5443')).toBe(true);
+    expect(check(origin, '192.168.1.9:5443')).toBe(false);
+    expect(check(origin, '192.168.1.5:5443', false)).toBe(false);
+    expect(check('https://evil.example:5443', 'evil.example:5443')).toBe(false);
+  });
+
   it('rejects everything else', () => {
     expect(check(undefined, '192.168.1.5:62840')).toBe(false);
     expect(check('null', '192.168.1.5:62840')).toBe(false);

@@ -1,5 +1,6 @@
 import type { SvgIconComponent } from '@mui/icons-material';
 import { Box, Stack, Typography } from '@mui/joy';
+import { panelColors } from './TextPanel';
 
 export interface HudPanelProps {
   Icon: SvgIconComponent;
@@ -12,16 +13,10 @@ export interface HudPanelProps {
   caption: string;
 }
 
-const colors = {
-  normal: 'white',
-  warning: 'orange',
-  critical: '#ff5252',
-};
-
 /** A small panel with a value, and a bar that shows how much of it is left. */
 export const HudPanel = (props: HudPanelProps) => {
   const { Icon, label, value, level, status, caption } = props;
-  const color = colors[status];
+  const color = panelColors[status];
   // round up, so that 0% means that there's nothing left.
   const percent = Math.ceil(Math.max(0, Math.min(1, level)) * 100);
 

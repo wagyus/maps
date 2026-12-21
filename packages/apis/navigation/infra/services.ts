@@ -4,6 +4,7 @@ import type { SearchService } from '../domain/actor/search';
 import type { DomainEventSink } from '../domain/events';
 import type { GameContext } from '../domain/game-context';
 import type { LookupService } from '../domain/lookup-data';
+import { env } from '../env';
 import {
   SessionActorRegistryImpl,
   type SessionActorRegistry,
@@ -19,6 +20,8 @@ import type { RateLimitService } from './rate-limit/service';
 import { createRateLimitService } from './rate-limit/service';
 import { createRoutingService } from './routing/service';
 import { createSearchService } from './search/service';
+import type { TripHistory } from './trip-history';
+import { createTripHistory } from './trip-history';
 
 export interface Services {
   lookups: LookupService;
@@ -29,6 +32,7 @@ export interface Services {
   routing: RoutingService;
   rateLimit: RateLimitService;
   metrics: MetricsService;
+  tripHistory: TripHistory;
 }
 
 export function initServices(dataDir: string): Services {
@@ -62,6 +66,7 @@ export function initServices(dataDir: string): Services {
       logMethod('domain event', { event });
     },
   };
+  const tripHistory = createTripHistory(env.TRIP_HISTORY_FILE);
   const sessionActors = new SessionActorRegistryImpl({
     domainEventSink,
     maxClientsPerActor: 5,
@@ -72,7 +77,16 @@ export function initServices(dataDir: string): Services {
     kv,
     // TODO wire up create + delete metrics
     metrics,
-    onCreate: actor => logger.info('created actor', actor.code),
+    onCreate: actor => {
+      logger.info('created actor', actor.code);
+      actor.tripEventEmitter.on('delivered', trip => {
+        try {
+          tripHistory.add(trip);
+        } catch (err) {
+          logger.error('could not save trip', { err });
+        }
+      });
+    },
     onDelete: (actor, reason) =>
       logger.info(`deleted actor (reason: ${reason})`, actor.code),
   });
@@ -90,5 +104,6 @@ export function initServices(dataDir: string): Services {
     routing,
     rateLimit,
     metrics,
+    tripHistory,
   };
 }

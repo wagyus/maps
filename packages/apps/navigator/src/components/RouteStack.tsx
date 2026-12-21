@@ -9,9 +9,10 @@ export const RouteStack = (props: {
   RouteControls: (props: {
     onExpandedToggle: (expanded: boolean) => void;
   }) => ReactElement;
+  RestWarning: () => ReactElement;
   SegmentCompleteToast: () => ReactElement;
 }) => {
-  const { Guidance, RouteControls, SegmentCompleteToast } = props;
+  const { Guidance, RouteControls, RestWarning, SegmentCompleteToast } = props;
   const [stackRef, { height: stackHeight }] = useMeasure();
   const [expanded, setExpanded] = useState(false);
   // HACK until there's a nice way to figure this out for real.
@@ -42,6 +43,11 @@ export const RouteStack = (props: {
             maxHeight: `calc(${stackHeight}px - 1em)`,
           }}
         >
+          {!expanded && (
+            <Box marginBottom={1}>
+              <RestWarning />
+            </Box>
+          )}
           <RouteControls onExpandedToggle={setExpanded} />
         </Box>
         <SegmentCompleteToast />
