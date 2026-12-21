@@ -698,22 +698,7 @@ function calculatePrefabManeuver(
     return {
       ...baseManeuver,
       direction,
-      laneHint:
-        inputLanes.length > 1
-          ? {
-              lanes: inputLanes.map(lane => {
-                const branches = lane.branches.map(({ angle }) =>
-                  toBranchType(angle),
-                );
-                return {
-                  branches,
-                  activeBranch: branches.includes(direction)
-                    ? direction
-                    : undefined,
-                };
-              }),
-            }
-          : undefined,
+      laneHint: toLaneHint(inputLanes, endNodeIndex, direction),
     };
   } else {
     assert(
@@ -730,6 +715,36 @@ function calculatePrefabManeuver(
       roundaboutExitNumber,
     };
   }
+}
+
+/**
+ * Marks the lanes that lead to `targetNodeIndex`. A lane is active because of
+ * where it goes, not how it bends: lanes to different nodes can bend the same
+ * way, and lanes to the same node can bend differently.
+ */
+export function toLaneHint(
+  lanes: readonly {
+    branches: readonly { targetNodeIndex: number; angle: number }[];
+  }[],
+  targetNodeIndex: number,
+  direction: BranchType,
+): StepManeuver['laneHint'] {
+  if (lanes.length <= 1) {
+    return undefined;
+  }
+  return {
+    lanes: lanes.map(lane => {
+      const activeBranches: BranchType[] = lane.branches
+        .filter(b => b.targetNodeIndex === targetNodeIndex)
+        .map(b => toBranchType(b.angle));
+      return {
+        branches: lane.branches.map(b => toBranchType(b.angle)),
+        activeBranch: activeBranches.includes(direction)
+          ? direction
+          : activeBranches[0],
+      };
+    }),
+  };
 }
 
 function toBranchType(
