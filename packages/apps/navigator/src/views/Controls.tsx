@@ -92,8 +92,9 @@ const Panels = observer(() => {
       display={'grid'}
       gap={1}
       sx={{
-        // there isn't enough room for one column on small upright phones.
-        [`@media (min-height: 500px) and (max-height: ${restWarning ? 880 : 780}px)`]:
+        // there isn't enough room for one column on small upright phones, or on
+        // very short sideways screens. sideways tablets have enough.
+        [`@media (min-height: 500px) and (max-height: ${restWarning ? 880 : 780}px) and (orientation: portrait), (min-height: 500px) and (max-height: 600px)`]:
           { gridTemplateColumns: 'auto auto', direction: 'rtl' },
         '& > *': { direction: 'ltr' },
       }}
