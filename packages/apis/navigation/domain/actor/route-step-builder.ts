@@ -531,6 +531,7 @@ export class RouteStepBuilder {
     this.flushRoundaboutWip();
     const steps = this.steps.slice();
     this.steps.length = 0;
+    addExitStreets(steps);
     addNumberedRoads(steps);
     return this.refineLaneGuidance(steps).map(
       ({ numberedRoad: _, ...step }) => {
@@ -569,6 +570,7 @@ export function addNumberedRoads(
             .filter(s => s != null)
             .join(' ');
           maneuver.banner = {
+            ...maneuver.banner,
             icon: road.icon,
             text: isExit && name ? `${text} to ${name}` : (text ?? name),
           };
@@ -579,6 +581,38 @@ export function addNumberedRoads(
       if (road || distance > maxNumberedRoadDistance) {
         break;
       }
+    }
+  }
+}
+
+/**
+ * For exits without a known name, uses the street that the route turns onto at
+ * the end of the exit's ramp.
+ */
+export function addExitStreets(
+  steps: readonly Pick<RouteStep, 'maneuver' | 'distanceMeters'>[],
+): void {
+  for (const [i, { maneuver }] of steps.entries()) {
+    const { banner } = maneuver;
+    if (!banner?.text?.startsWith('Exit ') || banner.toward) {
+      continue;
+    }
+    let distance = steps[i].distanceMeters;
+    for (const next of steps.slice(i + 1)) {
+      if (distance > maxNumberedRoadDistance) {
+        break;
+      }
+      const text = next.maneuver.banner?.text;
+      if (text) {
+        if (!text.startsWith('Exit ')) {
+          banner.toward = text;
+        }
+        break;
+      }
+      if (!continuesRamp(next.maneuver.direction)) {
+        break;
+      }
+      distance += next.distanceMeters;
     }
   }
 }
@@ -708,6 +742,7 @@ function calculatePrefabManeuver(
     | {
         icon?: string;
         text?: string;
+        toward?: string;
       }
     | undefined;
 
@@ -719,7 +754,9 @@ function calculatePrefabManeuver(
   // assume Exit guidance never shows for straight-through navigation.
   if (potentialExitSign && direction !== BranchType.THROUGH) {
     maybeName = {
-      text: 'Exit ' + potentialExitSign.sign.textItems[0],
+      text:
+        'Exit ' + potentialExitSign.sign.textItems[0].replace(/^EXIT\s*/i, ''),
+      toward: potentialExitSign.exitNames?.join(' / '),
     };
   }
 

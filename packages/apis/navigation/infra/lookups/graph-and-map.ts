@@ -5,7 +5,7 @@ import {
   type Position,
   toSplinePoints,
 } from '@truckermudgeon/base/geom';
-import type { FileSource } from '@truckermudgeon/io';
+import type { FileSource, MappedDataForKeys } from '@truckermudgeon/io';
 import {
   readGraphData,
   readMapData,
@@ -41,6 +41,7 @@ import type {
   GraphMappedData,
 } from '../../domain/lookup-data';
 import { graphMapDataKeys } from '../../domain/lookup-data';
+import { calculateExitNames } from './exit-names';
 
 export function readGraphAndMapData(
   source: FileSource,
@@ -273,6 +274,7 @@ export function readGraphAndMapData(
     y: number;
     sign: Sign;
     type: 'exit' | 'name' | 'roadNumber';
+    exitNames?: string[];
   }>();
   const potentialExitTokens = new Set(
     tsMapData.signDescriptions
@@ -307,7 +309,7 @@ export function readGraphAndMapData(
   let nameSignCount = 0;
   let roadNumberSignCount = 0;
   const reportedLettersNumbers = new Set<string>();
-  signRTree.load([
+  const signItems = [
     ...tsMapData.signs.values().flatMap(sign => {
       if (
         !potentialExitTokens.has(sign.token) &&
@@ -317,13 +319,7 @@ export function readGraphAndMapData(
         return [];
       }
 
-      sign = {
-        ...sign,
-        textItems: sign.textItems
-          .map(t => t.replaceAll(/<br>/gi, ' '))
-          .map(t => t.replaceAll(/<[^>]*>/g, ''))
-          .map(t => t.replaceAll(/\s+/g, ' ').trim()),
-      };
+      sign = { ...sign, textItems: toPlainTextItems(sign) };
 
       const results: {
         x: number;
@@ -463,9 +459,20 @@ export function readGraphAndMapData(
 
       return results;
     }),
-  ]);
+  ];
+  const exitNames = readExitNames(
+    signItems.filter(s => s.type === 'exit').map(s => s.sign),
+    tsMapData,
+  );
+  signRTree.load(
+    signItems.map(item => ({
+      ...item,
+      exitNames:
+        item.type === 'exit' ? exitNames.get(item.sign.uid) : undefined,
+    })),
+  );
 
-  console.log(exitSignCount, 'exit signs');
+  console.log(exitSignCount, 'exit signs,', exitNames.size, 'with names');
   console.log(nameSignCount, 'name signs');
   console.log(roadNumberSignCount, 'road number signs');
 
@@ -523,4 +530,47 @@ export function readGraphAndMapData(
     poiRTree,
     numberedRoads,
   };
+}
+
+function readExitNames(
+  exitSigns: readonly Sign[],
+  tsMapData: MappedDataForKeys<
+    ['nodes', 'signs', 'signDescriptions', 'cities']
+  >,
+): Map<bigint, string[]> {
+  const { nodes, signs, signDescriptions, cities } = tsMapData;
+  const toPlacedSign = (sign: Sign) => ({
+    x: sign.x,
+    y: sign.y,
+    rotation: assertExists(nodes.get(sign.nodeUid)).rotation,
+  });
+  const boards = [...signs.values()].map(sign => ({
+    ...toPlacedSign(sign),
+    name: signDescriptions.get(sign.token)?.name ?? '',
+    textItems: toPlainTextItems(sign),
+  }));
+  return calculateExitNames(
+    exitSigns.map(sign => ({
+      ...toPlacedSign(sign),
+      uid: sign.uid,
+      text: sign.textItems[0],
+    })),
+    boards,
+    new Set([
+      ...cities.values().map(c => c.name),
+      // names that are split up on one sign can be on one line on another.
+      ...boards.flatMap(b => b.textItems).filter(t => t.includes(' ')),
+    ]),
+  );
+}
+
+/** Returns a sign's text items without markup. */
+function toPlainTextItems(sign: Sign): string[] {
+  return sign.textItems.map(t =>
+    t
+      .replaceAll(/<br>/gi, ' ')
+      .replaceAll(/<[^>]*>/g, '')
+      .replaceAll(/\s+/g, ' ')
+      .trim(),
+  );
 }

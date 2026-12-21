@@ -84,6 +84,11 @@ export const Directions = memo(
                 )}
               </Stack>
             )}
+            {props.banner?.toward && (
+              <Typography level={'h4'} fontWeight={'normal'} textColor={'#fff'}>
+                {props.banner.toward}
+              </Typography>
+            )}
           </Stack>
         </Stack>
         {props.laneHint ? (

@@ -156,8 +156,11 @@ const HudStackGridItem = observer(
       if (!showRouteStack.get()) {
         return 0;
       }
-      const dirHasLabel = routeStore.activeRouteDirection?.banner?.text != null;
-      return dirHasLabel ? 18 : 14;
+      const banner = routeStore.activeRouteDirection?.banner;
+      if (banner?.toward != null) {
+        return 21;
+      }
+      return banner?.text != null ? 18 : 14;
     });
     const portraitPb = computed(() => (showRouteStack.get() ? 13 : 0));
     return (

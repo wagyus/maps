@@ -2,7 +2,7 @@ import type { RoadHeading } from '@truckermudgeon/map/road-icons';
 import { describe, expect, it } from 'vitest';
 import { BranchType } from '../../../constants';
 import type { NonTerminalStepManeuver } from '../../../types';
-import { addNumberedRoads } from '../route-step-builder';
+import { addExitStreets, addNumberedRoads } from '../route-step-builder';
 
 const step = (
   direction: BranchType,
@@ -81,5 +81,33 @@ describe('addNumberedRoads', () => {
     expect(bannersFor(step(BranchType.RIGHT, 9000, ['is5', 4000]))).toEqual([
       undefined,
     ]);
+  });
+});
+
+describe('addExitStreets', () => {
+  const towardFor = (...steps: ReturnType<typeof step>[]) => {
+    addExitStreets(steps);
+    return steps[0].maneuver.banner?.toward;
+  };
+  const exit = () => step(BranchType.SLIGHT_RIGHT, 300, undefined, 'Exit 7');
+
+  it('uses the street at the end of the ramp', () => {
+    expect(
+      towardFor(
+        exit(),
+        step(BranchType.SLIGHT_LEFT, 50),
+        step(BranchType.LEFT, 500, undefined, 'Portland Ave'),
+      ),
+    ).toBe('Portland Ave');
+  });
+
+  it('ignores streets after an unnamed turn, and names from signs', () => {
+    const street = () => step(BranchType.LEFT, 500, undefined, 'Portland Ave');
+    expect(
+      towardFor(exit(), step(BranchType.LEFT, 50), street()),
+    ).toBeUndefined();
+    const named = exit();
+    named.maneuver.banner!.toward = 'Tacoma';
+    expect(towardFor(named, street())).toBe('Tacoma');
   });
 });

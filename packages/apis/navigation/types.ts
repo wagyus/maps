@@ -34,6 +34,8 @@ interface BaseStepManeuver {
   banner?: {
     icon?: string;
     text?: string;
+    /** Streets or places that an exit leads to. */
+    toward?: string;
   };
   thenHint?: ThenHint;
 }

@@ -54,6 +54,8 @@ export interface GraphAndMapData<T = unknown> {
     y: number;
     sign: Sign;
     type: 'exit' | 'name' | 'roadNumber';
+    /** The streets and places that an exit leads to, if known. */
+    exitNames?: string[];
   }>;
   roadAndPrefabRTree: RBush<
     BBox & {

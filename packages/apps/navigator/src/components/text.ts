@@ -228,6 +228,9 @@ export function toStepText(maneuver: StepManeuver): string {
     strings.push('take');
     // e.g., "Exit 5A to I-5 North"
     strings.push(maneuver.banner!.text!.replace(/^Exit/i, 'exit'));
+    if (maneuver.banner!.toward) {
+      strings.push('toward', maneuver.banner!.toward);
+    }
   } else {
     switch (maneuver.direction) {
       case BranchType.THROUGH:
