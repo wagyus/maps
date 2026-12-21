@@ -39,7 +39,11 @@ const appClient = createTRPCProxyClient<AppRouter>({
   links: [
     wsLink({
       client: createWSClient({
-        url: import.meta.env.VITE_WS_URL,
+        // use this page's host, so that it also works from other devices.
+        url: import.meta.env.VITE_WS_URL.replace(
+          '//localhost:',
+          `//${window.location.hostname}:`,
+        ),
         connectionParams: () => {
           const viewerId = localStorage.getItem('viewerId');
           return viewerId ? { viewerId } : null;

@@ -11,6 +11,11 @@ const EnvSchema = z.object({
     .default('false')
     .transform(val => val === 'true'),
   ALLOWED_ORIGIN: z.httpUrl().default('http://localhost:5173'),
+  // also accept pages opened by this server's IP address, e.g., from a phone.
+  ALLOW_LAN: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform(val => val === 'true'),
 
   RATE_LIMIT_ENABLED: z
     .enum(['true', 'false'])

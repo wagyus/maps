@@ -6,6 +6,7 @@ import { env } from '../../env';
 import { getClientIp } from '../http/get-client-ip';
 import { UpgradeRejectionReason } from '../metrics/ws';
 import type { Services } from '../services';
+import { isAllowedOrigin } from './allowed-origin';
 
 export async function handleUpgrade(
   req: IncomingMessage,
@@ -43,7 +44,10 @@ export async function handleUpgrade(
     case '/navigator':
     case '/navigator?connectionParams=1':
       maybeClientHeadersOk =
-        req.headers.origin === env.ALLOWED_ORIGIN &&
+        isAllowedOrigin(req.headers.origin, req.headers.host, {
+          allowedOrigin: env.ALLOWED_ORIGIN,
+          allowLan: env.ALLOW_LAN,
+        }) &&
         req.headers['user-agent'] != null &&
         req.headers['user-agent'] !== 'node';
       break;
