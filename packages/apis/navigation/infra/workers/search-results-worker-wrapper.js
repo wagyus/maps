@@ -19,6 +19,4 @@ const { default: reduceToOrderedList } = await api.import(
 );
 void api.unregister();
 
-export default {
-  default: options => reduceToOrderedList(options),
-};
+export default options => reduceToOrderedList(options);

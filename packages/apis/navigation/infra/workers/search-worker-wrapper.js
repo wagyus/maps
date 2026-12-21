@@ -26,7 +26,5 @@ void api.unregister();
 // number of times the large `routeContext` object is cloned; `routeContext` is
 // only cloned MAX_THREADS time instead of being cloned every time `findRoutes`
 // is called.
-export default {
-  default: options =>
-    searchLngLatRTree({ ...options, rbushJSON: workerData.rbushJSON }),
-};
+export default options =>
+  searchLngLatRTree({ ...options, rbushJSON: workerData.rbushJSON });
