@@ -7,6 +7,8 @@ import {
 } from '@mui/material/styles';
 import { createTRPCProxyClient, createWSClient, wsLink } from '@trpc/client';
 import type { AppRouter } from '@truckermudgeon/navigation/types';
+import { setWorkerUrl } from 'maplibre-gl';
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import * as mobx from 'mobx';
 import * as React from 'react';
 import { memo } from 'react';
@@ -14,6 +16,10 @@ import { createRoot } from 'react-dom/client';
 import { createApp } from './create-app';
 import './index.css';
 import { SessionGate } from './views/SessionGate';
+
+// maplibre-gl looks for its worker next to its own module, which isn't where
+// Vite puts it.
+setWorkerUrl(maplibreWorkerUrl);
 
 // https://mobx.js.org/configuration.html#linting-options
 mobx.configure({
