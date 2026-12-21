@@ -160,9 +160,9 @@ const HudStackGridItem = observer(
       const { banner, roundaboutExitNumber } = direction ?? {};
       return (
         14 +
-        (banner?.text != null ? 4 : 0) +
+        (banner?.icon != null ? 8 : banner?.text != null ? 4 : 0) +
         (banner?.toward != null ? 3 : 0) +
-        (roundaboutExitNumber != null ? 4 : 0)
+        (roundaboutExitNumber != null ? 5 : 0)
       );
     });
     const portraitPb = computed(() => (showRouteStack.get() ? 13 : 0));
