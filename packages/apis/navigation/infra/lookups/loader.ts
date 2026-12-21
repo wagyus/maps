@@ -8,7 +8,11 @@ import {
 import fs from 'node:fs';
 import path from 'node:path';
 import type { LookupData } from '../../domain/lookup-data';
-import { readCompanyNames, renameCompanyDefs } from './company-names';
+import {
+  readCompanyNames,
+  renameCompanyDefs,
+  renameServiceAreas,
+} from './company-names';
 import { readGraphAndMapData } from './graph-and-map';
 import { readAndProcessSearchData } from './search';
 
@@ -34,6 +38,13 @@ export function loadLookupData(
     ...graphAndMapData.tsMapData,
     companyDefs: renameCompanyDefs(
       graphAndMapData.tsMapData.companyDefs,
+      companyNames,
+    ),
+  };
+  graphAndMapData.graphData = {
+    ...graphAndMapData.graphData,
+    serviceAreas: renameServiceAreas(
+      graphAndMapData.graphData.serviceAreas,
       companyNames,
     ),
   };

@@ -28,7 +28,7 @@ import type {
 } from '../../domain/lookup-data';
 import type { SearchResult } from '../../types';
 import type { CompanyNames } from './company-names';
-import { renameCompanyResult } from './company-names';
+import { renameCompanyResult, toServiceAreaDescription } from './company-names';
 
 type SearchGeoJson = GeoJSON.FeatureCollection<GeoJSON.Point, SearchProperties>;
 
@@ -167,6 +167,7 @@ export function readAndProcessSearchData(
         const node = assertExists(context.tsMapData.nodes.get(nodeUid));
         const nodePos: Position = [node.x, node.y];
         const lonLat = toLngLat(nodePos);
+        const description = toServiceAreaDescription(serviceArea, companyNames);
 
         const res: SearchResult & { description?: string } = {
           id: id++,
@@ -176,13 +177,17 @@ export function readAndProcessSearchData(
           facilityUrls: [...serviceArea.facilities]
             .map(f => `/icons/${f}.png`)
             .sort(),
-          tags: [...serviceArea.facilities].flatMap(toSearchTags),
+          tags: [...serviceArea.facilities]
+            .flatMap(toSearchTags)
+            // keep the original name searchable.
+            .concat(
+              description !== serviceArea.description
+                ? [serviceArea.description]
+                : [],
+            ),
           // "base" properties
           label: toServiceAreaLabel(serviceArea),
-          description:
-            serviceArea.description !== ''
-              ? serviceArea.description
-              : undefined,
+          description: description !== '' ? description : undefined,
           sprite: toServiceAreaSprite(serviceArea),
           ...toBaseProperties(node, searchIndices),
         };

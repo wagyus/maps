@@ -1,9 +1,10 @@
-import type { Company } from '@truckermudgeon/map/types';
+import type { Company, ServiceArea } from '@truckermudgeon/map/types';
 import { describe, expect, it } from 'vitest';
 import {
   readCompanyNames,
   renameCompanyDefs,
   renameCompanyResult,
+  renameServiceAreas,
 } from '../company-names';
 
 describe('company names', () => {
@@ -28,6 +29,25 @@ describe('company names', () => {
     );
     const renamed = renameCompanyDefs(defs, new Map([['a', 'New']]));
     expect([...renamed.values()].map(d => d.name)).toEqual(['New', 'b']);
+  });
+
+  it('renames gas brands, and leaves other service areas alone', () => {
+    const areas = new Map(
+      ['Haulett', 'NAF', 'Kenworth', ''].map((description, i) => [
+        BigInt(i),
+        { description, facilities: new Set() } as unknown as ServiceArea,
+      ]),
+    );
+    const renamed = renameServiceAreas(
+      areas,
+      new Map([['hau_oil_gst', "Love's"]]),
+    );
+    expect([...renamed.values()].map(a => a.description)).toEqual([
+      "Love's",
+      'NAF',
+      'Kenworth',
+      '',
+    ]);
   });
 
   it('keeps label suffixes, and the original name as a tag', () => {
