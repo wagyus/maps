@@ -80,6 +80,8 @@ const maxNumberedRoadDistance = 1500;
 
 export class RouteStepBuilder {
   private readonly steps: RouteStep[] = [];
+  /** The last road traveled along. */
+  private lastRoad: Road | undefined = undefined;
   private roundaboutWip:
     | {
         step: RouteStep;
@@ -133,6 +135,9 @@ export class RouteStepBuilder {
       this.tsMapData,
       this.lookup,
     );
+    if (item.type === ItemType.Road) {
+      this.lastRoad = item;
+    }
 
     // If we're inside a multi-prefab roundabout, check whether startNode is
     // still an internal cycle node. If yes, accumulate regardless of item type.
@@ -259,7 +264,23 @@ export class RouteStepBuilder {
       return true;
     }
 
-    return false;
+    // lanes that leave a highway are worth pointing out, even when staying on it.
+    return !this.isOnInterstate() && isStraightAhead(maneuver);
+  }
+
+  private isOnInterstate(): boolean {
+    if (!this.lastRoad) {
+      return false;
+    }
+    const icon = this.numberedRoads.get(this.lastRoad.uid)?.icon;
+    if (icon) {
+      return /^is\d/.test(icon);
+    }
+    // freeways without a known number could be interstates.
+    const look = this.tsMapData.roadLooks.get(this.lastRoad.roadLookToken);
+    return [...(look?.lanesLeft ?? []), ...(look?.lanesRight ?? [])].some(
+      lane => lane.startsWith('traffic_lane.road.freeway'),
+    );
   }
 
   private mergeWithPreviousStep(
@@ -885,6 +906,32 @@ export function toLaneHint(
       };
     }),
   };
+}
+
+/**
+ * Returns true if a maneuver only consists of going straight, in a middle lane
+ * or the rightmost one, past lanes that turn off. Returns false if the road
+ * forks, i.e., if other lanes also go straight or if several of them veer off.
+ */
+export function isStraightAhead(
+  maneuver: Pick<StepManeuver, 'direction' | 'laneHint'>,
+): boolean {
+  const { direction, laneHint } = maneuver;
+  if (direction !== BranchType.THROUGH || !laneHint) {
+    return false;
+  }
+  const { lanes } = laneHint;
+  if (!lanes.some((l, i) => i > 0 && l.activeBranch === BranchType.THROUGH)) {
+    return false;
+  }
+  const otherLanes = lanes.filter(l => l.activeBranch == null);
+  const countLanes = (branch: BranchType) =>
+    otherLanes.filter(l => l.branches.includes(branch)).length;
+  return (
+    countLanes(BranchType.THROUGH) === 0 &&
+    countLanes(BranchType.SLIGHT_LEFT) < 2 &&
+    countLanes(BranchType.SLIGHT_RIGHT) < 2
+  );
 }
 
 function toBranchType(
