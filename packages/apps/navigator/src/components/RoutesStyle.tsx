@@ -18,6 +18,7 @@ export const RoutesStyle = memo(() => {
         <Layer
           id={'activeRouteLayer-case'}
           type={'line'}
+          layout={{ 'line-join': 'round' }}
           paint={{
             'line-gap-width': routeLineWidth,
             'line-width': caseWidth,
@@ -31,6 +32,7 @@ export const RoutesStyle = memo(() => {
         <Layer
           id={'activeRouteLayer'}
           type={'line'}
+          layout={{ 'line-join': 'round' }}
           paint={{
             'line-width': routeLineWidth,
             'line-opacity': 1,
@@ -53,6 +55,7 @@ export const RoutesStyle = memo(() => {
         <Layer
           id={'activeRouteStepLayer-case'}
           type={'line'}
+          layout={{ 'line-join': 'round' }}
           paint={{
             'line-gap-width': routeLineWidth,
             'line-width': caseWidth,
@@ -66,6 +69,7 @@ export const RoutesStyle = memo(() => {
         <Layer
           id={'activeRouteStepLayer'}
           type={'line'}
+          layout={{ 'line-join': 'round' }}
           paint={{
             'line-width': routeLineWidth,
             'line-opacity': 1,
@@ -118,6 +122,7 @@ export const RoutesStyle = memo(() => {
           <Layer
             id={`previewRouteLayer-${i}-case`}
             type={'line'}
+            layout={{ 'line-join': 'round' }}
             paint={{
               'line-color': 'hsl(204,100%,40%)',
               'line-gap-width': routeLineWidth,
@@ -128,6 +133,7 @@ export const RoutesStyle = memo(() => {
           <Layer
             id={`previewRouteLayer-${i}`}
             type={'line'}
+            layout={{ 'line-join': 'round' }}
             paint={{
               'line-color': 'hsl(204,100%,50%)',
               'line-width': routeLineWidth,
@@ -165,6 +171,7 @@ export const RoutesStyle = memo(() => {
           type={'line'}
           layout={{
             'line-cap': 'round',
+            'line-join': 'round',
           }}
           paint={{
             'line-color': '#444',
@@ -192,6 +199,7 @@ export const RoutesStyle = memo(() => {
           type={'line'}
           layout={{
             'line-cap': 'round',
+            'line-join': 'round',
           }}
           paint={{
             'line-color': '#fff',

@@ -46,6 +46,7 @@ import type {
 } from '../../types';
 import type { GraphAndMapData } from '../lookup-data';
 import { toRoadName } from '../road-names';
+import { smoothStepGeometries } from './smooth-geometry';
 
 type RouteStepMappedData = MappedDataForKeys<
   [
@@ -536,9 +537,9 @@ export class RouteStepBuilder {
     this.steps.length = 0;
     addExitStreets(steps);
     addNumberedRoads(steps);
+    smoothStepGeometries(steps);
     return this.refineLaneGuidance(steps).map(
       ({ numberedRoad: _, ...step }) => {
-        // TODO simplify line strings?
         step.geometry = step.geometry.map(p => this.toLonLat(p));
         return step;
       },
