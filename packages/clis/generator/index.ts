@@ -12,6 +12,7 @@ import * as footprints from './commands/footprints';
 import * as graph from './commands/graph';
 import * as map from './commands/map';
 import * as prefabCurves from './commands/prefab-curves';
+import * as relief from './commands/relief';
 import * as roundabouts from './commands/roundabouts';
 import * as search from './commands/search';
 import * as spritesheet from './commands/spritesheet';
@@ -26,6 +27,7 @@ async function main() {
     .command(extraLabels)
     .command(footprints)
     .command(contours)
+    .command(relief)
     .command(achievements)
     .command(spritesheet)
     .command(graph)

@@ -50,6 +50,7 @@ describe('options', () => {
       fuelGauge: true,
       bankBalance: false,
       tripScore: true,
+      relief: true,
     });
   });
 });

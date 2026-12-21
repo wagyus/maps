@@ -5,6 +5,7 @@ import {
   BaseMapStyle,
   defaultMapStyle,
   GameMapStyle,
+  ReliefStyle,
   SceneryTownSource,
 } from '@truckermudgeon/ui';
 import type { Marker as MapLibreGLMarker } from 'maplibre-gl';
@@ -39,6 +40,7 @@ export const SlippyMap = (props: {
   TrailerOrWaypointMarkers: () => ReactElement;
   PlayerMarker: ForwardRefExoticComponent<PlayerMarkerProps>;
   map: 'usa' | 'europe';
+  showRelief?: boolean;
 }) => {
   console.log('render slippy map');
   const {
@@ -87,6 +89,15 @@ export const SlippyMap = (props: {
       attributionControl={false}
     >
       <BaseMapStyle tileRootUrl={tileRootUrl} mode={mode} />
+      {/* there's only an image for ATS */}
+      {game === 'ats' && (
+        <ReliefStyle
+          tileRootUrl={tileRootUrl}
+          mode={mode}
+          game={game}
+          showRelief={props.showRelief ?? false}
+        />
+      )}
       <GameMapStyle tileRootUrl={tileRootUrl} mode={mode} game={game}>
         <RoutesStyle />
         <SceneryTownSource mode={mode} game={game} />

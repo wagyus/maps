@@ -48,6 +48,10 @@ const descriptions: Record<keyof Options, { label: string; help: string }> = {
     label: 'Fuel economy score',
     help: 'Shown after delivering cargo',
   },
+  relief: {
+    label: 'Terrain relief',
+    help: 'Shades hills and mountains on the map',
+  },
 };
 
 export const OptionsDialog = (props: OptionsDialogProps) => (

@@ -5,6 +5,7 @@ import type { MapRef } from 'react-map-gl/maplibre';
 import { PlayerMarker } from '../components/PlayerMarker';
 import { SlippyMap as SlippyMapComponent } from '../components/SlippyMap';
 import { useCameraStore } from '../stores/hooks/use-camera';
+import { useOptionsStore } from '../stores/hooks/use-options';
 import { useSessionStore } from '../stores/hooks/use-session';
 import { Destinations } from './Destinations';
 import { TrailerOrWaypointMarkers } from './TrailerOrWaypointMarkers';
@@ -16,6 +17,7 @@ export const SlippyMap = observer(
   }) => {
     const session = useSessionStore();
     const camera = useCameraStore();
+    const { options } = useOptionsStore();
     const map = session.hasReceivedFirstTelemetry
       ? session.map
       : props.initialMap;
@@ -24,6 +26,7 @@ export const SlippyMap = observer(
         key={map}
         map={map}
         mode={session.themeMode}
+        showRelief={options.relief}
         onLoad={props.onMapLoad}
         onDragStart={action(() => camera.setFree())}
         Destinations={Destinations}

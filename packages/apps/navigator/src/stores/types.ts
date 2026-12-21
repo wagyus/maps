@@ -56,6 +56,7 @@ export interface Options {
   fuelGauge: boolean;
   bankBalance: boolean;
   tripScore: boolean;
+  relief: boolean;
 }
 
 export interface OptionsStore {

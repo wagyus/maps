@@ -10,6 +10,7 @@ const defaultOptions: Options = {
   fuelGauge: true,
   bankBalance: true,
   tripScore: true,
+  relief: true,
 };
 
 export class OptionsStoreImpl implements OptionsStore {

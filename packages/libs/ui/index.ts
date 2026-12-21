@@ -13,6 +13,7 @@ export {
 } from './GameMapStyle';
 export type { GameMapStyleProps, SecretDisplay } from './GameMapStyle';
 export { getPmTilesBounds } from './pmtiles';
+export { ReliefStyle } from './Relief';
 export {
   atsSceneryTownsUrl,
   ets2SceneryTownsUrl,
