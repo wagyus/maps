@@ -11,6 +11,7 @@ import {
   readMapData,
   readRoundaboutsData,
 } from '@truckermudgeon/io';
+import { ItemType } from '@truckermudgeon/map/constants';
 import { PointRBush } from '@truckermudgeon/map/point-rbush';
 import {
   toMapPosition,
@@ -20,6 +21,7 @@ import {
   fromAtsCoordsToWgs84,
   fromEts2CoordsToWgs84,
 } from '@truckermudgeon/map/projections';
+import { calculateRoadIcons } from '@truckermudgeon/map/road-icons';
 import type {
   CompanyItem,
   Node,
@@ -489,6 +491,18 @@ export function readGraphAndMapData(
       })),
   );
 
+  console.log('calculating road icons...');
+  const roadIcons = calculateRoadIcons(
+    tsMapData,
+    poiRTree.all().map(({ x, y, poi }) => ({ x, y, icon: poi.icon })),
+    bbox =>
+      roadAndPrefabRTree
+        .search(bbox)
+        .map(({ item }) => item)
+        .filter(item => item.type === ItemType.Road),
+  );
+  console.log(roadIcons.size, 'roads with icons');
+
   return {
     tsMapData,
     roundaboutData,
@@ -499,5 +513,6 @@ export function readGraphAndMapData(
     signRTree,
     roadAndPrefabRTree,
     poiRTree,
+    roadIcons,
   };
 }

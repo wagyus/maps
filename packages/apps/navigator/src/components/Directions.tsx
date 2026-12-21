@@ -8,6 +8,7 @@ import Color from 'color';
 import type { ForwardedRef, Ref } from 'react';
 import { forwardRef, memo } from 'react';
 import { LaneIcon } from './LaneIcon';
+import { SpriteImage } from './SpriteImage';
 
 const bgColor = Color('hsl(151,82%,35%)');
 
@@ -68,9 +69,20 @@ export const Directions = memo(
               </Typography>
             </Stack>
             {props.banner && (
-              <Typography level={'h2'} fontWeight={'normal'} textColor={'#fff'}>
-                {props.banner.text}
-              </Typography>
+              <Stack direction={'row'} alignItems={'center'} gap={1}>
+                {props.banner.icon && (
+                  <SpriteImage spriteName={props.banner.icon} />
+                )}
+                {props.banner.text && (
+                  <Typography
+                    level={'h2'}
+                    fontWeight={'normal'}
+                    textColor={'#fff'}
+                  >
+                    {props.banner.text}
+                  </Typography>
+                )}
+              </Stack>
             )}
           </Stack>
         </Stack>

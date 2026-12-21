@@ -20,6 +20,7 @@ describe.skip('RouteStepBuilder', () => {
       graphAndMapData.tsMapData,
       graphAndMapData.signRTree,
       graphAndMapData.roundaboutData,
+      graphAndMapData.roadIcons,
     );
   }, 15_000);
 

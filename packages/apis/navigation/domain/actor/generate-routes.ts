@@ -101,6 +101,7 @@ export async function generateRouteFromKeys(
       tsMapData,
       signRTree,
       roundaboutData,
+      roadIcons,
     },
     routing,
   } = context;
@@ -180,7 +181,14 @@ export async function generateRouteFromKeys(
   const routes = routesWithoutLookup
     .filter(route => route != null)
     .map(route =>
-      toRouteWithLookup(route, tsMapData, signRTree, graphData, roundaboutData),
+      toRouteWithLookup(
+        route,
+        tsMapData,
+        signRTree,
+        graphData,
+        roundaboutData,
+        roadIcons,
+      ),
     );
   return combineRoutes(routes);
 }
@@ -529,7 +537,8 @@ export async function generateRoutes(
 ): Promise<RouteWithLookup[]> {
   Preconditions.checkArgument(modes.length > 0, 'modes cannot be empty');
   const { graphAndMapData, routing, truck, domainEventSink } = context;
-  const { signRTree, graphData, tsMapData, roundaboutData } = graphAndMapData;
+  const { signRTree, graphData, tsMapData, roundaboutData, roadIcons } =
+    graphAndMapData;
   const gameContext: GameContext = { map: tsMapData.map };
 
   const { fromNodeUid, direction, allowRetryInOppositeDirection } =
@@ -583,6 +592,7 @@ export async function generateRoutes(
                 signRTree,
                 graphData,
                 roundaboutData,
+                roadIcons,
               );
             } else {
               console.log('retry failed');
@@ -599,6 +609,7 @@ export async function generateRoutes(
           signRTree,
           graphData,
           roundaboutData,
+          roadIcons,
         );
       }),
     )
@@ -622,12 +633,14 @@ function toRouteWithLookup(
   signRTree: GraphAndMapData['signRTree'],
   graphData: GraphAndMapData['graphData'],
   roundaboutData: RoundaboutData,
+  roadIcons: GraphAndMapData['roadIcons'],
 ): RouteWithLookup {
   const steps = calculateSteps(
     route.route,
     tsMapData,
     signRTree,
     roundaboutData,
+    roadIcons,
   );
   const lastNodeUid = route.route.at(-1)!.nodeUid;
   const { x, y } = assertExists(tsMapData.nodes.get(lastNodeUid));

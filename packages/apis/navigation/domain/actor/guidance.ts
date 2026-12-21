@@ -27,6 +27,7 @@ export function calculateSteps(
   context: GuidanceMappedData,
   signRTree: GraphAndMapData['signRTree'],
   roundaboutData: GraphAndMapData['roundaboutData'],
+  roadIcons: GraphAndMapData['roadIcons'],
 ): RouteStep[] {
   Preconditions.checkArgument(
     neighbors.length > 0,
@@ -41,7 +42,12 @@ export function calculateSteps(
   console.log('last node', neighbors.at(-1)!.nodeUid);
 
   // TODO make builder long-lived
-  const builder = new RouteStepBuilder(context, signRTree, roundaboutData);
+  const builder = new RouteStepBuilder(
+    context,
+    signRTree,
+    roundaboutData,
+    roadIcons,
+  );
 
   for (let i = 1; i < neighbors.length; i++) {
     const neighbor = neighbors[i];

@@ -66,6 +66,8 @@ export interface GraphAndMapData<T = unknown> {
     lngLat: [number, number];
     poi: Poi & { type: 'road' };
   }>;
+  /** Shield icons (e.g. "is5") of numbered roads, by road uid. */
+  roadIcons: ReadonlyMap<bigint, string>;
 }
 
 export const graphMapDataKeys = [

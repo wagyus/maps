@@ -43,6 +43,7 @@ import type {
   NonTerminalStepManeuver,
 } from '../../types';
 import type { GraphAndMapData } from '../lookup-data';
+import { toRoadName } from '../road-names';
 
 type RouteStepMappedData = MappedDataForKeys<
   [
@@ -61,7 +62,19 @@ type StepManeuver = NonTerminalStepManeuver;
 
 type RouteStep = Omit<_RouteStepPolyline, 'geometry'> & {
   geometry: Position[];
+  /** The first numbered road traveled along in this step, if any. */
+  numberedRoad?: {
+    icon: string;
+    /** The distance from the start of this step to the road. */
+    distanceMeters: number;
+  };
 };
+
+/**
+ * How far ahead of a maneuver a numbered road can be for the maneuver to be
+ * labeled with it. Should be long enough for highway ramps.
+ */
+const maxNumberedRoadDistance = 1500;
 
 export class RouteStepBuilder {
   private readonly steps: RouteStep[] = [];
@@ -92,6 +105,7 @@ export class RouteStepBuilder {
     private readonly tsMapData: RouteStepMappedData,
     private readonly signRTree: GraphAndMapData['signRTree'],
     private readonly roundaboutData: RoundaboutData,
+    private readonly roadIcons: GraphAndMapData['roadIcons'],
   ) {
     this.ferriesByUid = new Map(
       this.tsMapData.ferries
@@ -270,6 +284,13 @@ export class RouteStepBuilder {
     prevPoint[0] = mp[0];
     prevPoint[1] = mp[1];
     target.geometry.push(...source.geometry.slice(1));
+    if (!target.numberedRoad && source.numberedRoad) {
+      target.numberedRoad = {
+        icon: source.numberedRoad.icon,
+        distanceMeters:
+          target.distanceMeters + source.numberedRoad.distanceMeters,
+      };
+    }
     target.nodesTraveled += source.nodesTraveled;
     target.distanceMeters += source.distanceMeters;
     target.duration += source.duration;
@@ -431,7 +452,10 @@ export class RouteStepBuilder {
         throw new UnreachableError(item);
     }
 
+    const icon =
+      item.type === ItemType.Road ? this.roadIcons.get(item.uid) : undefined;
     return {
+      numberedRoad: icon ? { icon, distanceMeters: 0 } : undefined,
       distanceMeters: cost.distance,
       duration: cost.duration,
       geometry,
@@ -486,12 +510,62 @@ export class RouteStepBuilder {
     this.flushRoundaboutWip();
     const steps = this.steps.slice();
     this.steps.length = 0;
-    return this.refineLaneGuidance(steps).map(step => {
-      // TODO simplify line strings?
-      step.geometry = step.geometry.map(p => this.toLonLat(p));
-      return step;
-    });
+    addNumberedRoads(steps);
+    return this.refineLaneGuidance(steps).map(
+      ({ numberedRoad: _, ...step }) => {
+        // TODO simplify line strings?
+        step.geometry = step.geometry.map(p => this.toLonLat(p));
+        return step;
+      },
+    );
   }
+}
+
+/**
+ * Adds the numbered roads that maneuvers lead to, e.g., "I-5", to banners. For
+ * ramps, that's the road at the end of the ramp.
+ */
+export function addNumberedRoads(
+  steps: readonly Pick<
+    RouteStep,
+    'maneuver' | 'distanceMeters' | 'numberedRoad'
+  >[],
+): void {
+  for (const [i, { maneuver }] of steps.entries()) {
+    let distance = 0;
+    for (let j = i; j < steps.length; j++) {
+      const step = steps[j];
+      if (j > i && !continuesRamp(step.maneuver.direction)) {
+        break;
+      }
+      const road = step.numberedRoad;
+      if (road && distance + road.distanceMeters <= maxNumberedRoadDistance) {
+        const text = maneuver.banner?.text;
+        // a street that leads to a numbered road isn't that numbered road.
+        if (j === i || !text || text.startsWith('Exit ')) {
+          maneuver.banner = {
+            icon: road.icon,
+            text: text ?? toRoadName(road.icon),
+          };
+        }
+        break;
+      }
+      distance += step.distanceMeters;
+      if (road || distance > maxNumberedRoadDistance) {
+        break;
+      }
+    }
+  }
+}
+
+function continuesRamp(direction: BranchType): boolean {
+  return (
+    direction === BranchType.MERGE ||
+    direction === BranchType.THROUGH ||
+    direction === BranchType.SLIGHT_LEFT ||
+    direction === BranchType.SLIGHT_RIGHT ||
+    direction === BranchType.ROUND_EXIT
+  );
 }
 
 function calculatePrefabManeuver(
