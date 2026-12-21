@@ -24,6 +24,20 @@ export function fromDir(dir: string): FileSource {
   };
 }
 
+/** Reads the files directly inside `dir` (e.g. `"def/company"`) of a zip. */
+export function readZipDir(
+  zipPath: string,
+  dir: string,
+): { name: string; text: string }[] {
+  return new AdmZip(zipPath)
+    .getEntries()
+    .filter(e => !e.isDirectory && path.posix.dirname(e.entryName) === dir)
+    .map(e => ({
+      name: path.posix.basename(e.entryName),
+      text: e.getData().toString('utf-8'),
+    }));
+}
+
 export function fromZip(zipPath: string): FileSource {
   const zip = new AdmZip(zipPath);
   // Index by basename so both "usa-roads.json" and "subset/usa-roads.json"

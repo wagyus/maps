@@ -1,4 +1,4 @@
-import { fromZip } from '@truckermudgeon/io';
+import { fromDir, fromZip } from '@truckermudgeon/io';
 import {
   AtsSelectableDlcs,
   Ets2SelectableDlcs,
@@ -8,6 +8,7 @@ import {
 import fs from 'node:fs';
 import path from 'node:path';
 import type { LookupData } from '../../domain/lookup-data';
+import { readCompanyNames, renameCompanyDefs } from './company-names';
 import { readGraphAndMapData } from './graph-and-map';
 import { readAndProcessSearchData } from './search';
 
@@ -23,7 +24,19 @@ export function loadLookupData(
   }
   const source = fromZip(zipPath);
   const graphAndMapData = readGraphAndMapData(source, map);
-  const searchData = readAndProcessSearchData(source, graphAndMapData);
+  const companyNames = readCompanyNames(fromDir(dataDir), map);
+  const searchData = readAndProcessSearchData(
+    source,
+    graphAndMapData,
+    companyNames,
+  );
+  graphAndMapData.tsMapData = {
+    ...graphAndMapData.tsMapData,
+    companyDefs: renameCompanyDefs(
+      graphAndMapData.tsMapData.companyDefs,
+      companyNames,
+    ),
+  };
   return {
     graphAndMapData,
     searchData,

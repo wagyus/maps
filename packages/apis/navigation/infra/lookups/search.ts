@@ -27,12 +27,15 @@ import type {
   SearchIndices,
 } from '../../domain/lookup-data';
 import type { SearchResult } from '../../types';
+import type { CompanyNames } from './company-names';
+import { renameCompanyResult } from './company-names';
 
 type SearchGeoJson = GeoJSON.FeatureCollection<GeoJSON.Point, SearchProperties>;
 
 export function readAndProcessSearchData(
   source: FileSource,
   context: GraphAndMapData<GraphMappedData>,
+  companyNames: CompanyNames = new Map(),
 ): ProcessedSearchData {
   console.log('reading', context.tsMapData.map, 'search data...');
   const geojson = JSON.parse(
@@ -70,7 +73,7 @@ export function readAndProcessSearchData(
         };
       }
 
-      const poiProperties = f.properties as SearchPoiProperties;
+      let poiProperties = f.properties as SearchPoiProperties;
       const facilityUrls: string[] = [];
       switch (f.properties.type) {
         case 'company': {
@@ -86,6 +89,11 @@ export function readAndProcessSearchData(
           assert(
             company.token === f.properties.sprite,
             `${company.token}.${company.cityToken} !== ${f.properties.sprite}`,
+          );
+          poiProperties = renameCompanyResult(
+            poiProperties,
+            assertExists(context.tsMapData.companyDefs.get(company.token)).name,
+            companyNames.get(company.token),
           );
 
           const prefab = context.tsMapData.prefabs.get(company.prefabUid);
