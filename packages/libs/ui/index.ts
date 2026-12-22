@@ -12,7 +12,7 @@ export {
   trafficMapIcons,
 } from './GameMapStyle';
 export type { GameMapStyleProps, SecretDisplay } from './GameMapStyle';
-export { getPmTilesBounds } from './pmtiles';
+export { getPmTilesBounds, setTileServerMode } from './pmtiles';
 export { ReliefStyle } from './Relief';
 export {
   atsSceneryTownsUrl,

@@ -181,6 +181,8 @@ const Form = memo(
         if (otp.length === CODE_LENGTH) {
           console.log('using code from query param', otp);
           setCode(otp);
+          // e.g., from scanning the QR code that ATS-GPS.exe shows.
+          void redeemCode(otp);
         }
       }
     }, []);

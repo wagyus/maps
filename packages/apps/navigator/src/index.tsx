@@ -7,6 +7,7 @@ import {
 } from '@mui/material/styles';
 import { createTRPCProxyClient, createWSClient, wsLink } from '@trpc/client';
 import type { AppRouter } from '@truckermudgeon/navigation/types';
+import { setTileServerMode } from '@truckermudgeon/ui';
 import { setWorkerUrl } from 'maplibre-gl';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import * as mobx from 'mobx';
@@ -21,6 +22,11 @@ import { SessionGate } from './views/SessionGate';
 // maplibre-gl looks for its worker next to its own module, which isn't where
 // Vite puts it.
 setWorkerUrl(maplibreWorkerUrl);
+
+// e.g., ATS-GPS.exe, which cuts map tiles on request.
+if (import.meta.env.VITE_TILE_SERVER === 'true') {
+  setTileServerMode();
+}
 
 // https://mobx.js.org/configuration.html#linting-options
 mobx.configure({

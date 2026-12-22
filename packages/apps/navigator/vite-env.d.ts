@@ -10,6 +10,8 @@ interface ImportMetaEnv {
   readonly VITE_WS_URL: string;
   /** The port of a secure proxy for this page and its server, if any. */
   readonly VITE_HTTPS_PORT?: string;
+  /** "true" to get map tiles from the server's /tiles API, e.g., ATS-GPS.exe's. */
+  readonly VITE_TILE_SERVER?: string;
 }
 
 interface ImportMeta {
