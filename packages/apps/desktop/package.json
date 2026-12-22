@@ -1,0 +1,33 @@
+{
+  "private": true,
+  "name": "@truckermudgeon/ats-gps",
+  "version": "0.1.0",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "start": "npx tsx src/main.ts",
+    "package": "node packaging/build.mjs",
+    "test": "vitest"
+  },
+  "devDependencies": {
+    "@types/adm-zip": "^0.5.8",
+    "@types/node": "^22.7.4",
+    "esbuild": "^0.25.6",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "vitest": "^5.1.1"
+  },
+  "dependencies": {
+    "@truckermudgeon/base": "0.0.0",
+    "@truckermudgeon/generator": "0.0.0",
+    "@truckermudgeon/navigation": "0.0.0",
+    "@truckermudgeon/navigator-client": "0.0.0",
+    "@truckermudgeon/parser": "0.0.0",
+    "adm-zip": "^0.6.1",
+    "geojson-vt": "^5.0.4",
+    "selfsigned": "^5.5.0",
+    "steam-locate": "^1.0.6",
+    "tinypool": "^2.1.0",
+    "uqr": "^0.1.2",
+    "vt-pbf": "^3.1.3"
+  }
+}

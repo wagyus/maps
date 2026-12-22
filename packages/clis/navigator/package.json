@@ -11,7 +11,8 @@
   },
   "exports": {
     "./constants": "./constants.ts",
-    "./helpers": "./helpers.ts"
+    "./helpers": "./helpers.ts",
+    "./main": "./index.ts"
   },
   "devDependencies": {
     "@types/node": "^22.7.4",

@@ -1,0 +1,15 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node", "vitest/globals"],
+    "paths": {
+      "*": [
+        "./types/*",
+        "../../apis/navigation/types/*",
+        "../../clis/generator/types/*",
+        "../../clis/parser/types/*"
+      ]
+    }
+  },
+  "exclude": ["dist", "packaging"]
+}

@@ -1,0 +1,93 @@
+name: release ATS GPS (Windows)
+
+# Push a tag like ats-gps-v0.1.0 to build ATS-GPS.exe and publish it as a
+# GitHub release. Run it by hand to only build it, as a downloadable artifact.
+on:
+  push:
+    tags:
+      - 'ats-gps-v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  DESKTOP_DIR: packages/apps/desktop
+  PLUGIN_URL: https://github.com/RenCloud/scs-sdk-plugin/releases/download/V.1.12.1/release_v_1_12_1.zip
+  PLUGIN_SHA256: 3679ec81407de0ebfb45241e496e2ad31e30a6e409ef0246fc86195bfee9c9a5
+  PLUGIN_LICENSE_URL: https://raw.githubusercontent.com/RenCloud/scs-sdk-plugin/V.1.12.1/LICENSE
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-node@v6
+        with:
+          # 25.5 or later can build single executable applications.
+          node-version: 26
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build native add-ons
+        shell: pwsh
+        run: |
+          npm run build -w packages/clis/parser
+          Push-Location node_modules/trucksim-telemetry
+          npx --yes node-gyp rebuild
+          Pop-Location
+
+      - name: Check
+        run: |
+          npx tsc -b
+          npm test -w ${{ env.DESKTOP_DIR }} -- --run
+
+      - name: Get the telemetry plugin
+        shell: pwsh
+        run: |
+          Invoke-WebRequest $env:PLUGIN_URL -OutFile plugin.zip
+          $hash = (Get-FileHash plugin.zip -Algorithm SHA256).Hash.ToLower()
+          if ($hash -ne $env:PLUGIN_SHA256) { throw "unexpected plugin.zip: $hash" }
+          Expand-Archive plugin.zip plugin-zip
+          New-Item -ItemType Directory plugin | Out-Null
+          Copy-Item (Get-ChildItem plugin-zip -Recurse -Filter scs-telemetry.dll | Where-Object { $_.DirectoryName -match 'Win64$' }).FullName plugin/
+          Invoke-WebRequest $env:PLUGIN_LICENSE_URL -OutFile plugin/LICENSE
+
+      - name: Version
+        id: version
+        shell: pwsh
+        run: |
+          if ("${{ github.ref_type }}" -eq "tag") {
+            $version = "${{ github.ref_name }}" -replace '^ats-gps-v', ''
+          } else {
+            $version = (Get-Content ${{ env.DESKTOP_DIR }}/package.json | ConvertFrom-Json).version + "-dev.${{ github.run_number }}"
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Package
+        env:
+          ATS_GPS_VERSION: ${{ steps.version.outputs.version }}
+        run: npm run package -w ${{ env.DESKTOP_DIR }} -- --plugin "${{ github.workspace }}/plugin"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ATS-GPS-${{ steps.version.outputs.version }}-win64
+          path: ${{ env.DESKTOP_DIR }}/dist/*.zip
+
+      - name: Publish release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: >
+          gh release create "${{ github.ref_name }}"
+          (Get-ChildItem ${{ env.DESKTOP_DIR }}/dist/*.zip).FullName
+          --title "ATS GPS ${{ steps.version.outputs.version }}"
+          --notes-file ${{ env.DESKTOP_DIR }}/packaging/release-notes.md

@@ -20,6 +20,7 @@ export default [
       '.idea',
       'out',
       '**/build',
+      'packages/apps/desktop/packaging',
       '**/dist',
       '**/public',
       '**/*-worker-wrapper.js',
