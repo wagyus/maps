@@ -45,6 +45,7 @@ import type { GeoJSON } from 'geojson';
 import { buildDlcGuardSpatialIndex, dlcGuardMapDataKeys } from '../dlc-guards';
 import { createNormalizeFeature } from '../geo-json/normalize';
 import { logger } from '../logger';
+import { markNoTrucks, toNoTruckGates } from './truck-restrictions';
 
 type GraphContextMappedData = MappedDataForKeys<
   [
@@ -86,6 +87,7 @@ export const graphMapDataKeys = [
   'roadLooks',
   'countries',
   'cities',
+  'triggers',
 ] satisfies MapDataKeys;
 
 type GraphMappedData = MappedDataForKeys<typeof graphMapDataKeys>;
@@ -301,10 +303,19 @@ export function generateGraph(
     bigint,
     { forward: Neighbor[]; backward: Neighbor[] }
   >();
+  const gates = toNoTruckGates(tsMapData.triggers.values(), _nodes);
+  const getNeighbors = (node: Node, direction: Direction) =>
+    markNoTrucks(
+      node,
+      direction,
+      getNeighborsInDirection(node, direction, context),
+      gates,
+      nodes,
+    );
   for (const node of nodes.values()) {
     const neighbors = {
-      forward: getNeighborsInDirection(node, 'forward', context),
-      backward: getNeighborsInDirection(node, 'backward', context),
+      forward: getNeighbors(node, 'forward'),
+      backward: getNeighbors(node, 'backward'),
     };
     const hasNeighbors = neighbors.forward.length || neighbors.backward.length;
     if (hasNeighbors) {
@@ -313,6 +324,16 @@ export function generateGraph(
   }
 
   updateGraphWithFerries(graph, context);
+  logger.info(
+    gates.length,
+    'no-truck gates;',
+    graph
+      .values()
+      .flatMap(ns => [...ns.forward, ...ns.backward])
+      .filter(n => n.noTrucks)
+      .toArray().length,
+    'no-truck edges',
+  );
 
   //
   // Post-process graph

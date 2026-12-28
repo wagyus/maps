@@ -6,7 +6,7 @@ import { runPart } from './parts';
 import { app, dirs, files } from './paths';
 
 /** Changes when the steps below change, so that old data is rebuilt. */
-export const dataVersion = 1;
+export const dataVersion = 2;
 
 export interface BuildInfo {
   dataVersion: number;

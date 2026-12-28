@@ -941,14 +941,21 @@ function toNode(rawNode: SectorNode): Node {
     backwardItemUid: rawNode.backwardItemUid,
     forwardCountryId: (rawNode.flags & 0x00_00_ff_00) >> 8,
     backwardCountryId: (rawNode.flags & 0x00_ff_00_00) >> 16,
-    // playerVehicleTypeChange: isBitSetU32(rawNode.flags, 4) ? true : undefined,
-    // forwardTruck: isBitSetU32(rawNode.flags, 5),
-    // forwardBus: isBitSetU32(rawNode.flags, 6),
-    // forwardCar: isBitSetU32(rawNode.flags, 7),
-    // backwardTruck: isBitSetU32(rawNode.flags, 28),
-    // backwardBus: isBitSetU32(rawNode.flags, 29),
-    // backwardCar: isBitSetU32(rawNode.flags, 30),
+    // bit 4 marks where the allowed vehicle types change.
+    forwardNoTrucks: excludesTrucks(rawNode.flags, 5) ? true : undefined,
+    backwardNoTrucks: excludesTrucks(rawNode.flags, 28) ? true : undefined,
   };
+}
+
+/**
+ * Checks the 3 bits that say which vehicle types a node allows in a direction:
+ * truck, bus, and car, in that order. All vehicles are allowed if none are set.
+ */
+function excludesTrucks(flags: number, truckBitIndex: number): boolean {
+  const [truck, bus, car] = [0, 1, 2].map(i =>
+    isBitSetU32(flags, truckBitIndex + i),
+  );
+  return !truck && (bus || car);
 }
 
 function isBitSetU32(flags: number, bitIndex: number): boolean {

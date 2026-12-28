@@ -11,6 +11,13 @@ export const routingModes = new Set<Mode>([
   'shortest',
   'smallRoads',
 ]);
+/**
+ * Added to the cost of edges that trucks aren't allowed on. Larger than the cost
+ * of any route, so that such edges are only used if there's no other way, e.g.,
+ * because the route starts or ends in a national park.
+ */
+const noTrucksPenalty = 1e7;
+
 export type Route = {
   key: RouteKey;
   mode: Mode;
@@ -173,7 +180,9 @@ export function findRoute(
   gScore.set(startAsNeighbor, 0);
 
   const h = (n: PartialNode) => (mode === 'fastest' ? 0 : distance(n, goal));
-  const d = (_from: Neighbor, to: Neighbor) => {
+  const d = (_from: Neighbor, to: Neighbor) =>
+    baseCost(to) + (to.noTrucks ? noTrucksPenalty : 0);
+  const baseCost = (to: Neighbor) => {
     switch (mode) {
       case 'shortest':
         return to.distance;

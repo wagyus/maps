@@ -24,6 +24,10 @@ export type Node = Readonly<{
   backwardItemUid: bigint;
   forwardCountryId: number;
   backwardCountryId: number;
+  /** True if the forward item is for cars and/or buses, but not trucks. */
+  forwardNoTrucks?: true;
+  /** True if the backward item is for cars and/or buses, but not trucks. */
+  backwardNoTrucks?: true;
 }>;
 
 export type City = Readonly<{
@@ -880,6 +884,11 @@ export interface Neighbor {
   /** True if this Neighbor's edge represents a ferry route. */
   // TODO combine this with isOneLaneRoad into an enum
   readonly isFerry?: true;
+  /**
+   * True if trucks aren't allowed on this Neighbor's edge, e.g., because it goes
+   * through a national park's gate or is part of a car-only carriageway.
+   */
+  readonly noTrucks?: true;
   /**
    * The direction one must travel in _after_ reaching this Neighbor's node.
    * Not the direction of this Neighbor's edge.
