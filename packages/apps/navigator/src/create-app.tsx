@@ -65,6 +65,7 @@ export function createApp({
     route,
     camera,
     navSheetStore,
+    optionsStore,
   );
   const rootStore = new RootStore({
     session,

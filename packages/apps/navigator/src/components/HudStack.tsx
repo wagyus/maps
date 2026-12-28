@@ -6,6 +6,8 @@ const SMALL_UPRIGHT_SCREEN =
   '@media (min-height: 500px) and (max-height: 700px) and (orientation: portrait)';
 
 export const HudStack = (props: {
+  /** The side of the screen that the stack is on. Defaults to 'right'. */
+  side?: 'left' | 'right';
   Direction: () => ReactElement;
   SpeedLimit: () => ReactElement;
   Panels: () => ReactElement;
@@ -15,19 +17,23 @@ export const HudStack = (props: {
   SearchFab: () => ReactElement;
 }) => {
   console.log('render controls');
+  const isLeft = props.side === 'left';
+  const align = isLeft ? 'start' : 'end';
+  // keeps the first item closest to the edge of the screen.
+  const fromEdge = isLeft ? 'row' : 'row-reverse';
   return (
     <Stack direction={'column'} justifyContent={'space-between'}>
       <Stack
         gap={2}
-        alignSelf={'end'}
-        alignItems={'end'}
+        alignSelf={align}
+        alignItems={align}
         sx={{
           pointerEvents: 'auto',
           // there isn't enough room for one column on sideways phones.
-          [SHORT_SCREEN]: { flexDirection: 'row-reverse', alignItems: 'start' },
+          [SHORT_SCREEN]: { flexDirection: fromEdge, alignItems: 'start' },
           // puts the compass next to the speed limit.
           [SMALL_UPRIGHT_SCREEN]: {
-            flexDirection: 'row-reverse',
+            flexDirection: fromEdge,
             flexWrap: 'wrap',
             alignItems: 'center',
           },
@@ -38,8 +44,8 @@ export const HudStack = (props: {
         <props.Panels />
       </Stack>
       <Stack
-        direction={'row'}
-        alignSelf={'end'}
+        direction={isLeft ? 'row-reverse' : 'row'}
+        alignSelf={align}
         alignItems={'end'}
         sx={{ pointerEvents: 'auto' }}
       >

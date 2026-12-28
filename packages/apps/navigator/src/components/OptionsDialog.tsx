@@ -15,6 +15,8 @@ import type { Options } from '../stores/types';
 
 export interface OptionsDialogProps {
   open: boolean;
+  /** The side of the screen that the dialog is on. */
+  side: 'left' | 'right';
   options: Readonly<Options>;
   onChange: (option: keyof Options, isEnabled: boolean) => void;
   /** Where to open the page so that it can keep the screen on. */
@@ -24,6 +26,10 @@ export interface OptionsDialogProps {
 }
 
 const descriptions: Record<keyof Options, { label: string; help: string }> = {
+  directionsOnRight: {
+    label: 'Directions on the right',
+    help: 'Swaps sides with the buttons, on wide screens',
+  },
   restTimer: {
     label: 'Rest timer',
     help: 'Rest level, and time until mandatory rest',
@@ -60,9 +66,11 @@ export const OptionsDialog = (props: OptionsDialogProps) => (
       aria-labelledby={'options-title'}
       sx={{
         top: 'auto',
-        left: 'auto',
         bottom: 16,
-        right: 16,
+        // next to the button that opens it.
+        ...(props.side === 'left'
+          ? { left: 16, right: 'auto' }
+          : { left: 'auto', right: 16 }),
         transform: 'none',
         width: 'min(24em, calc(100vw - 32px))',
         maxHeight: 'calc(100dvh - 32px)',

@@ -4,6 +4,7 @@ import type {
   CameraStore,
   MapPaddingStore,
   NavSheetStore,
+  OptionsStore,
   RouteStore,
   UIEnvironmentStore,
 } from './types';
@@ -18,6 +19,7 @@ export class MapPaddingStoreImpl implements MapPaddingStore {
     private readonly route: RouteStore,
     private readonly camera: CameraStore,
     private readonly navStore: NavSheetStore,
+    private readonly optionsStore: Pick<OptionsStore, 'options'>,
   ) {
     makeAutoObservable(this, {
       padding: computed.struct,
@@ -35,13 +37,16 @@ export class MapPaddingStoreImpl implements MapPaddingStore {
       this.navStore.showNavSheet &&
       this.navStore.currentPageRequiresMapVisibility;
 
+    const sidePadding =
+      (this.navStore.showNavSheet || this.route.activeRoute) &&
+      this.navSheetWidth !== this.uiEnvStore.width
+        ? this.navSheetWidth
+        : 0;
+    const { directionsOnRight } = this.optionsStore.options;
+
     return {
-      left:
-        (this.navStore.showNavSheet || this.route.activeRoute) &&
-        this.navSheetWidth !== this.uiEnvStore.width
-          ? this.navSheetWidth
-          : 0,
-      right: 0,
+      left: directionsOnRight ? 0 : sidePadding,
+      right: directionsOnRight ? sidePadding : 0,
       top: this.route.activeRoute ? directionBannerBottom : 0,
       bottom: showingPartialHeightNavSheet
         ? Math.round(this.uiEnvStore.height * 0.4)

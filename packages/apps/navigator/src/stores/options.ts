@@ -4,6 +4,7 @@ import type { Options, OptionsStore } from './types';
 const STORAGE_KEY = 'options';
 
 const defaultOptions: Options = {
+  directionsOnRight: false,
   restTimer: true,
   restWarning: true,
   deliveryTimer: true,

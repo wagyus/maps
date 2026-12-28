@@ -48,8 +48,13 @@ export interface ControlsStore {
   dismissTrip(): void;
 }
 
-/** Which extras are shown. Remembered by each device. */
+/** Layout, and which extras are shown. Remembered by each device. */
 export interface Options {
+  /**
+   * Puts directions on the right, and the buttons and panels on the left. Has no
+   * effect when directions are as wide as the screen.
+   */
+  directionsOnRight: boolean;
   restTimer: boolean;
   restWarning: boolean;
   deliveryTimer: boolean;

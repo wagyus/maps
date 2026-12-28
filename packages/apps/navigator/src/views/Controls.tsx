@@ -22,13 +22,17 @@ import { BearingMode } from '../stores/camera';
 import { useCameraStore } from '../stores/hooks/use-camera';
 import { useControlsStore } from '../stores/hooks/use-controls';
 import { useNavSheetStore } from '../stores/hooks/use-nav-sheet';
-import { useOptionsStore } from '../stores/hooks/use-options';
+import {
+  useDirectionsOnRight,
+  useOptionsStore,
+} from '../stores/hooks/use-options';
 import { useSessionStore } from '../stores/hooks/use-session';
 import { toKeepScreenOnUrl } from '../util/browser';
 import { TripHistory } from './TripHistory';
 
-export const Controls = () => (
+export const Controls = observer(() => (
   <HudStack
+    side={useDirectionsOnRight() ? 'left' : 'right'}
     Direction={CompassControl}
     SpeedLimit={SpeedLimitControl}
     Panels={Panels}
@@ -37,7 +41,7 @@ export const Controls = () => (
     RouteFab={RouteFab}
     SearchFab={SearchFab}
   />
-);
+));
 
 const CompassControl = observer(() => {
   const session = useSessionStore();
@@ -87,6 +91,7 @@ const Panels = observer(() => {
   } = useControlsStore();
   const currency = units === 'imperial' ? 'USD' : 'EUR';
   const { options } = useOptionsStore();
+  const directionsOnRight = useDirectionsOnRight();
   return (
     <Box
       display={'grid'}
@@ -95,7 +100,11 @@ const Panels = observer(() => {
         // there isn't enough room for one column on small upright phones, or on
         // very short sideways screens. sideways tablets have enough.
         [`@media (min-height: 500px) and (max-height: ${restWarning ? 880 : 780}px) and (orientation: portrait), (min-height: 500px) and (max-height: 600px)`]:
-          { gridTemplateColumns: 'auto auto', direction: 'rtl' },
+          {
+            gridTemplateColumns: 'auto auto',
+            // fills from the edge of the screen.
+            direction: directionsOnRight ? 'ltr' : 'rtl',
+          },
         '& > *': { direction: 'ltr' },
       }}
     >
@@ -131,6 +140,7 @@ const Panels = observer(() => {
 const OptionsFab = observer(() => {
   const controls = useControlsStore();
   const optionsStore = useOptionsStore();
+  const directionsOnRight = useDirectionsOnRight();
   const [isOpen, setIsOpen] = useState(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   return (
@@ -147,6 +157,7 @@ const OptionsFab = observer(() => {
       />
       <OptionsDialog
         open={isOpen}
+        side={directionsOnRight ? 'left' : 'right'}
         // a copy, so that this is rendered again when an option changes.
         options={{ ...optionsStore.options }}
         onChange={(option, isEnabled) =>

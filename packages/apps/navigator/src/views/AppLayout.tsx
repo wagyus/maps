@@ -9,6 +9,7 @@ import { SpriteProvider } from '../components/SpriteProvider';
 import { toBannerLines } from '../components/text';
 import { useControlsStore } from '../stores/hooks/use-controls';
 import { useNavSheetStore } from '../stores/hooks/use-nav-sheet';
+import { useDirectionsOnRight } from '../stores/hooks/use-options';
 import { useRouteStore } from '../stores/hooks/use-route';
 import { Controls } from './Controls';
 import { NavSheet } from './NavSheet';
@@ -27,6 +28,7 @@ export const AppLayout = observer(
   }) => {
     console.log('render app');
     const navSheetStore = useNavSheetStore();
+    const directionsOnRight = useDirectionsOnRight();
     const theme = useTheme();
     const isLargePortrait = useMediaQuery(
       theme.breakpoints.up('sm') + ' and (orientation: portrait)',
@@ -47,7 +49,7 @@ export const AppLayout = observer(
             flexGrow: 1,
             position: 'absolute',
             top: 0,
-            right: 0,
+            ...(directionsOnRight ? { left: 0 } : { right: 0 }),
             pointerEvents: 'none',
           }}
           padding={2}
@@ -66,11 +68,13 @@ export const AppLayout = observer(
           sx={{
             flexGrow: 1,
             pointerEvents: 'none',
+            // so the page can't scroll to directions that are off its right edge.
+            overflowX: 'clip',
           }}
           padding={2}
           paddingBlockEnd={3}
           height={'100dvh'}
-          justifyContent={'space-between'}
+          justifyContent={directionsOnRight ? 'flex-end' : 'flex-start'}
         >
           <Grid
             size={{ xs: 12, sm: isLargePortrait ? 12 : 5 }}
@@ -113,10 +117,12 @@ export const AppLayout = observer(
                   ? maxPortraitSheetCssHeight
                   : '100dvh',
             },
-            overflow: 'auto',
+            overflowX: 'hidden',
+            overflowY: 'auto',
           }}
           padding={2}
           paddingBlockEnd={3}
+          justifyContent={directionsOnRight ? 'flex-end' : 'flex-start'}
         >
           <Grid
             size={{ xs: 12, sm: isLargePortrait ? 12 : 5 }}
@@ -200,12 +206,13 @@ const HudStackGridItem = observer(
 );
 
 const RouteStackContainer = observer((props: { children: ReactElement }) => {
+  const directionsOnRight = useDirectionsOnRight();
   const navSheetStore = useNavSheetStore();
   const routeStore = useRouteStore();
   return (
     <Slide
       in={!navSheetStore.showNavSheet && routeStore.activeRoute != null}
-      direction={'right'}
+      direction={directionsOnRight ? 'left' : 'right'}
     >
       <Box height={'100%'}>{props.children}</Box>
     </Slide>
@@ -213,9 +220,14 @@ const RouteStackContainer = observer((props: { children: ReactElement }) => {
 });
 
 const NavSheetContainer = observer((props: { children: ReactElement }) => {
+  const directionsOnRight = useDirectionsOnRight();
   const navSheetStore = useNavSheetStore();
   return (
-    <Slide in={navSheetStore.showNavSheet} direction={'right'}>
+    <Slide
+      in={navSheetStore.showNavSheet}
+      // slides in from its side of the screen.
+      direction={directionsOnRight ? 'left' : 'right'}
+    >
       <Box
         height={'100%'}
         sx={{

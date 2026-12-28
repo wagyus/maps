@@ -2,6 +2,9 @@ import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { TripSummary } from '@truckermudgeon/navigation/types';
 import { runInAction } from 'mobx';
+import { observer } from 'mobx-react-lite';
+import { useDirectionsOnRight } from '../../stores/hooks/use-options';
+import { MapPaddingStoreImpl } from '../../stores/map-padding';
 import { Controls } from '../Controls';
 import { TripScore } from '../TripScore';
 import { renderWithApp } from './render-with-app';
@@ -44,6 +47,7 @@ describe('options', () => {
 
     unmount();
     expect(renderWithApp(<></>).rootStore.options.options).toEqual({
+      directionsOnRight: false,
       restTimer: true,
       restWarning: true,
       deliveryTimer: true,
@@ -52,6 +56,68 @@ describe('options', () => {
       tripScore: true,
       relief: true,
     });
+  });
+});
+
+describe('directions side', () => {
+  beforeEach(() => localStorage.clear());
+
+  it.each([
+    { width: 1200, height: 800, isLargePortrait: false, expected: 'right' },
+    { width: 800, height: 375, isLargePortrait: false, expected: 'right' },
+    { width: 412, height: 800, isLargePortrait: false, expected: 'left' },
+    { width: 800, height: 1200, isLargePortrait: true, expected: 'left' },
+  ])(
+    'is $expected on a $width x $height screen when turned on',
+    ({ width, height, isLargePortrait, expected }) => {
+      const Side = observer(() => (
+        <>{useDirectionsOnRight() ? 'right' : 'left'}</>
+      ));
+      const { rootStore, container } = renderWithApp(<Side />, {
+        stores: {
+          uiEnv: {
+            breakpoints: { xs: 0, sm: 600, md: 900, lg: 1200, xl: 1536 },
+            width,
+            height,
+            orientation: width > height ? 'landscape' : 'portrait',
+            isLargePortrait,
+          },
+        },
+      });
+      expect(container).toHaveTextContent('left');
+      act(() => rootStore.options.setOption('directionsOnRight', true));
+      expect(container).toHaveTextContent(expected);
+    },
+  );
+
+  it('moves the space kept for directions to the right, and remembers that', async () => {
+    const { rootStore, unmount } = renderWithApp(<Controls />);
+    const { route, camera, navSheet, options } = rootStore;
+    const uiEnv = {
+      breakpoints: { xs: 0, sm: 600, md: 900, lg: 1200, xl: 1536 },
+      width: 1200,
+      height: 800,
+      orientation: 'landscape' as const,
+      isLargePortrait: false,
+    };
+    const mapPadding = new MapPaddingStoreImpl(
+      uiEnv,
+      route,
+      camera,
+      navSheet,
+      options,
+    );
+    act(() => navSheet.startChooseDestinationFlow());
+    expect(mapPadding.padding).toMatchObject({ left: 500, right: 0 });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Options' }));
+    await userEvent.click(screen.getByLabelText('Directions on the right'));
+    expect(mapPadding.padding).toMatchObject({ left: 0, right: 500 });
+
+    unmount();
+    expect(
+      renderWithApp(<></>).rootStore.options.options.directionsOnRight,
+    ).toBe(true);
   });
 });
 

@@ -132,7 +132,7 @@ export function renderWithApp(
   const uiEnv = stores?.uiEnv ?? new UiEnvironmentStoreImpl(defaultBreakpoints);
   const mapPadding =
     stores?.mapPadding ??
-    new MapPaddingStoreImpl(uiEnv, route, camera, navSheet);
+    new MapPaddingStoreImpl(uiEnv, route, camera, navSheet, optionsStore);
   const rootStore = new RootStore({
     session,
     camera,
